@@ -136,7 +136,7 @@ fun BottomNavigation() {
             }
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                HomeScreenContent()
+                HomeScreen()
 
             }
         }

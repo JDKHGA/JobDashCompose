@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
+import androidx.compose.ui.graphics.Color.Companion.Blue
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -20,78 +22,76 @@ import com.example.composejob.ui.theme.Mako
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreenContent() {
+fun HomeScreen() {
     var searchQuery by remember { mutableStateOf(TextFieldValue("")) }
-    val popularJobs = listOf("Job 1", "Job 2", "Job 3", "Job 4")
-    val recentJobs = listOf("Job A", "Job B", "Job C", "Job D")
+    val popularJobs = listOf("Job 1", "Job 2", "Job 3", "Job 4", "Job 5", "Job 6")
+    val recentJobs = listOf("Job A", "Job B", "Job C", "Job D", "Job E", "Job F")
 
-    Box(
+    Surface(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = Color(0xFFDEE2F5))
+            .background(color = Blue)
     ) {
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-                .padding(top = 100.dp)
+                .background(color =Color(0xFF625b71))
+
         ) {
-            TextField(
-                value = searchQuery,
-                onValueChange = { newValue -> searchQuery = newValue },
-                placeholder = { Text("Search...") },
-                colors = TextFieldDefaults.textFieldColors(
-                    containerColor = Color.White,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                singleLine = true,
-                shape = RoundedCornerShape(10.dp)
-            )
+            item {
+                Spacer(modifier = Modifier.height(100.dp))
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { newValue -> searchQuery = newValue },
+                    placeholder = { Text("Search...") },
+                    colors = TextFieldDefaults.textFieldColors(
+                        containerColor = Color(0xFFBAA2D9),
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(10.dp)
+                )
 
-            Text(
-                text = "Popular Jobs",
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = Mako
-                ),
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
+                Text(
+                    text = "Popular Jobs",
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = Mako
+                    ),
+                    modifier = Modifier.padding( 16.dp)
+                )
 
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(popularJobs) { job ->
-                    JobCard(title = job)
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(popularJobs) { job ->
+                        JobCard(title = job)
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Recent Jobs",
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = Mako
+                    ),
+                    modifier = Modifier.padding( 16.dp)
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Recent Jobs",
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = Mako
-                ),
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
-
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(recentJobs) { job ->
-                    JobCard(title = job)
-                }
+            items(recentJobs) { job ->
+                JobCard(title = job)
             }
         }
     }
@@ -101,6 +101,7 @@ fun HomeScreenContent() {
 fun JobCard(title: String) {
     Card(
         modifier = Modifier
+            .padding( 8.dp)
             .height(150.dp)
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -132,8 +133,3 @@ fun JobCard(title: String) {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun HomeScreenContentPreview() {
-    HomeScreenContent()
-}
