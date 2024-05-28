@@ -1,4 +1,4 @@
-package com.example.JobDashCompose
+package com.example.composejob
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.composejob.ui.theme.Mako
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,13 +103,13 @@ fun JobCard(title: String) {
     Card(
         modifier = Modifier
             .padding( 8.dp)
-            .height(150.dp)
+            .height(100.dp)
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),
-        elevation = CardDefaults.cardElevation(8.dp),
-        shape = RoundedCornerShape(8.dp)
+        elevation = CardDefaults.cardElevation(5.dp),
+        shape = RoundedCornerShape(10.dp)
     ) {
         Column(
             modifier = Modifier

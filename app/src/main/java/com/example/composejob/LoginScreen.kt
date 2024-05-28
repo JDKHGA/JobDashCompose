@@ -1,5 +1,6 @@
-package com.example.JobDashCompose
+package com.example.composejob
 
+import android.media.Image
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.composejob.R
 
 
@@ -166,15 +169,15 @@ fun LoginScreen() {
                         fontSize = 15.sp,
                         fontStyle = FontStyle.Italic,
                     )
-                    Spacer(modifier = Modifier.width(4.dp)) // Adjust the spacing as needed
+                    Spacer(modifier = androidx.compose.ui.Modifier.width(4.dp)) // Adjust the spacing as needed
                     Text(
                         text = "Sign Up",
                         fontSize = 15.sp,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF03DAC5), // Replace with your secondary color
-                        modifier = Modifier
-                            .clickable { /* Handle sign up */ }
+                        modifier = androidx.compose.ui.Modifier
+                            .clickable {  }
                     )
                 }
 

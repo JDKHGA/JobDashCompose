@@ -1,9 +1,16 @@
-package com.example.JobDashCompose
+package com.example.composejob
 
+import android.graphics.drawable.Icon
+import android.media.Image
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material3.Icon
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,15 +24,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.composejob.R
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.MyBlue
 
-@Preview
-@Composable
-fun WelcomeScreen() {
 
-    Box(modifier = Modifier.background(White)) {
+@Composable
+fun WelcomeScreen(navController: NavController) {
+
+    Box() {
         Box(
             modifier = Modifier.fillMaxSize()
         ) {
@@ -52,7 +60,7 @@ fun WelcomeScreen() {
                 horizontalAlignment = Alignment.Start,// Align all text towards the left
             ) {
                 Image(
-                    painter = painterResource(id = com.example.composejob.R.drawable.welcome), // Replace with your drawable resource
+                    painter = painterResource(id = R.drawable.welcome), // Replace with your drawable resource
                     contentDescription = "Welcome Image",
                     modifier = Modifier.size(500.dp)
                 )
@@ -99,22 +107,18 @@ fun WelcomeScreen() {
             }
 
             Box(
-                modifier = Modifier.fillMaxSize() // Fill the entire screen
+                modifier = Modifier.fillMaxSize().padding(bottom = 50.dp).padding(40.dp), // Fill the entire screen
+                contentAlignment = Alignment.BottomEnd, // Center the Icon within the Box
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.my_arrow), // Replace with your drawable resource
-                    contentDescription = "My Arrow",
+                Icon(
+                    Icons.Rounded.ArrowForward ,
+                    contentDescription = "Arrow Forward Icon", // Provide content description for accessibility
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = 100.dp, end = 35.dp)
-                        .size(46.dp)
-                        .clickable {
-
-                        }
-
+                        .size(50.dp) // Set the size of the Icon
+                        .clickable { navController.navigate("Login_Screen") },
                 )
             }
-            BottomNavigation()
+
 
         }
 
@@ -122,3 +126,4 @@ fun WelcomeScreen() {
 
 
 }
+
