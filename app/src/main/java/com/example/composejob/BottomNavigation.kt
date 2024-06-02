@@ -17,12 +17,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.composejob.ui.theme.Mako
+import com.example.composejob.ui.theme.f
 
 data class BottomNavigationItem(
     val title: String,
@@ -30,11 +33,12 @@ data class BottomNavigationItem(
     val unselectedIcon: ImageVector,
     val hasNews: Boolean,
     val badgeCount: Int? = null
+
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BottomNavigation() {
+fun BottomNavigation(navController: NavController) {
     val navController = rememberNavController()
     val items = listOf(
         BottomNavigationItem(
@@ -47,7 +51,8 @@ fun BottomNavigation() {
             title = "Chat",
             selectedIcon = Icons.Filled.Chat,
             unselectedIcon = Icons.Outlined.Chat,
-            hasNews = false
+            hasNews = false,
+            badgeCount = 45
         ),
         BottomNavigationItem(
             title = "Add",
@@ -59,7 +64,7 @@ fun BottomNavigation() {
             title = "Account",
             selectedIcon = Icons.Filled.AccountCircle,
             unselectedIcon = Icons.Outlined.AccountCircle,
-            hasNews = false
+            hasNews = true
         )
     )
 
@@ -67,7 +72,7 @@ fun BottomNavigation() {
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = f
     ) {
         Scaffold(
             bottomBar = {
@@ -90,7 +95,10 @@ fun BottomNavigation() {
                                 Text(
                                     text = item.title,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(
+                                        fontFamily = Mako
+                                    )
                                 )
                             },
                             icon = {
@@ -100,6 +108,7 @@ fun BottomNavigation() {
                                             item.badgeCount != null -> {
                                                 Badge { Text(text = item.badgeCount.toString()) }
                                             }
+
                                             item.hasNews -> {
                                                 Badge()
                                             }

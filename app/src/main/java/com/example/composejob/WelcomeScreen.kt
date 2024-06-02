@@ -28,6 +28,8 @@ import androidx.navigation.NavController
 import com.example.composejob.R
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.MyBlue
+import com.example.composejob.ui.theme.e
+import com.example.composejob.ui.theme.f
 
 
 @Composable
@@ -35,7 +37,7 @@ fun WelcomeScreen(navController: NavController) {
 
     Box() {
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().background(color = f)
         ) {
             // Top right text
             Text(
@@ -43,7 +45,7 @@ fun WelcomeScreen(navController: NavController) {
                 style = TextStyle(
                     fontFamily = Mako,
                     fontSize = 20.sp,
-                    color = MyBlue
+                    color = e
                 ),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -70,7 +72,7 @@ fun WelcomeScreen(navController: NavController) {
                     fontSize = 50.sp,
                     fontWeight = FontWeight.Medium,
                     style = TextStyle(fontFamily = Mako),
-                    color = MyBlue,
+                    color = e,
                     modifier = Modifier
                         .align(Alignment.Start)
                         .padding(
@@ -115,7 +117,7 @@ fun WelcomeScreen(navController: NavController) {
                     contentDescription = "Arrow Forward Icon", // Provide content description for accessibility
                     modifier = Modifier
                         .size(50.dp) // Set the size of the Icon
-                        .clickable { navController.navigate("Login_Screen") },
+                        .clickable { navController.navigate("registration") },
                 )
             }
 

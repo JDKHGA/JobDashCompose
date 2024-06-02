@@ -1,5 +1,6 @@
 package com.example.composejob
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,10 +9,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.graphics.Color.Companion.Blue
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -20,7 +24,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.composejob.ui.theme.Mako
+import com.example.composejob.R // Ensure you have this import for accessing resources
+import com.example.composejob.ui.theme.f
 
+@Preview
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen() {
@@ -31,15 +38,15 @@ fun HomeScreen() {
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = Blue)
+            .background(color = f)
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(color =Color(0xFF625b71))
-
+                .background(color = f)
         ) {
             item {
+                ProfileSection()
                 Spacer(modifier = Modifier.height(100.dp))
                 TextField(
                     value = searchQuery,
@@ -65,7 +72,7 @@ fun HomeScreen() {
                         fontWeight = FontWeight.Bold,
                         fontFamily = Mako
                     ),
-                    modifier = Modifier.padding( 16.dp)
+                    modifier = Modifier.padding(16.dp)
                 )
 
                 LazyRow(
@@ -87,7 +94,7 @@ fun HomeScreen() {
                         fontWeight = FontWeight.Bold,
                         fontFamily = Mako
                     ),
-                    modifier = Modifier.padding( 16.dp)
+                    modifier = Modifier.padding(16.dp)
                 )
             }
 
@@ -99,10 +106,49 @@ fun HomeScreen() {
 }
 
 @Composable
+fun ProfileSection() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .background(Color.White, RoundedCornerShape(10.dp))
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.profile_image), // Ensure you have a drawable resource named profile_image
+            contentDescription = "Profile Image",
+            modifier = Modifier
+                .size(64.dp)
+                .background(Color.Gray, RoundedCornerShape(32.dp)),
+            contentScale = ContentScale.Crop
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            Text(
+                text = "John" ,
+                style = TextStyle(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+            )
+            Text(
+                text = "User bio or description",
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    color = Color.Gray
+                )
+            )
+        }
+    }
+}
+
+@Composable
 fun JobCard(title: String) {
     Card(
         modifier = Modifier
-            .padding( 8.dp)
+            .padding(8.dp)
             .height(100.dp)
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -133,4 +179,3 @@ fun JobCard(title: String) {
         }
     }
 }
-
