@@ -19,12 +19,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.MyBlue
 import com.example.composejob.ui.theme.e
 import com.example.composejob.ui.theme.f
 import com.example.composejob.ui.theme.m
 import com.example.composejob.ui.theme.u
+import com.example.composejob.ui.theme.Mako
+
 
 @Preview
 @Composable

@@ -39,6 +39,7 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color(0xFF1C1B1F),
     */
 )
+
 val Mako = FontFamily(
     Font(R.font.mako_regular, FontWeight.Normal)
 )
@@ -69,10 +70,11 @@ fun ComposeJobTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = androidx.compose.material3.Typography(),
         content = content
     )
+
+
 }

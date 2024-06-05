@@ -73,8 +73,11 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     implementation("androidx.compose.material:material-icons-extended:1.6.7")
-
+    implementation("com.mohamedrejeb.richeditor:richeditor-compose:1.0.0-beta03")
     val nav_version = "2.7.7"
     implementation("androidx.navigation:navigation-compose:$nav_version")
+    implementation("androidx.compose.material3:material3:1.0.0-alpha06")
+    implementation("io.coil-kt:coil-compose:2.1.0")
+
 
 }

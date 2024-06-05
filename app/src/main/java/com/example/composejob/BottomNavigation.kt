@@ -1,5 +1,6 @@
 package com.example.composejob
 
+import AddScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,8 +25,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.f
+import com.example.composejob.ui.theme.Mako
+
 
 data class BottomNavigationItem(
     val title: String,

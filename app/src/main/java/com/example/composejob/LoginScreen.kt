@@ -175,7 +175,7 @@ fun LoginScreen(navController: NavController) {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Button(
+                    OutlinedButton(
                         onClick = { login() },
                         modifier = Modifier
                             .fillMaxWidth()

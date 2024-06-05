@@ -14,20 +14,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.graphics.Color.Companion.Blue
+import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.composejob.ui.theme.Mako
 import com.example.composejob.R // Ensure you have this import for accessing resources
-import com.example.composejob.ui.theme.f
 
-@Preview
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen() {
@@ -38,12 +38,11 @@ fun HomeScreen() {
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = f)
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(color = f)
+                .background(color = White)
         ) {
             item {
                 ProfileSection()
@@ -70,7 +69,6 @@ fun HomeScreen() {
                         fontSize = 24.sp,
                         color = Color.Black,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = Mako
                     ),
                     modifier = Modifier.padding(16.dp)
                 )
@@ -80,7 +78,11 @@ fun HomeScreen() {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(popularJobs) { job ->
-                        JobCard(title = job)
+                        JobCard(
+                            title = job,
+                            cardHeight = 150.dp,
+                            cardWidth = 20.dp
+                        )  // Adjust height for Popular Jobs
                     }
                 }
 
@@ -92,14 +94,19 @@ fun HomeScreen() {
                         fontSize = 24.sp,
                         color = Color.Black,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = Mako
                     ),
                     modifier = Modifier.padding(16.dp)
                 )
             }
 
             items(recentJobs) { job ->
-                JobCard(title = job)
+                JobCard(
+                    title = job,
+                    cardHeight = 100.dp,
+                    cardWidth = 200.dp,
+
+
+                )  // Adjust height for Recent Jobs
             }
         }
     }
@@ -126,7 +133,7 @@ fun ProfileSection() {
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
-                text = "John" ,
+                text = "John",
                 style = TextStyle(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -145,11 +152,11 @@ fun ProfileSection() {
 }
 
 @Composable
-fun JobCard(title: String) {
-    Card(
+fun JobCard(title: String, cardHeight: Dp, cardWidth: Dp) {
+    OutlinedCard(
         modifier = Modifier
             .padding(8.dp)
-            .height(100.dp)
+            .height(cardHeight)
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = Color.White

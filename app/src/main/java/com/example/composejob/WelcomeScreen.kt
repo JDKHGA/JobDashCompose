@@ -8,9 +8,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeFloatingActionButton
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,8 +35,9 @@ import com.example.composejob.ui.theme.e
 import com.example.composejob.ui.theme.f
 
 
+@Preview
 @Composable
-fun WelcomeScreen(navController: NavController) {
+fun WelcomeScreen() {
 
     Box() {
         Box(
@@ -112,13 +116,17 @@ fun WelcomeScreen(navController: NavController) {
                 modifier = Modifier.fillMaxSize().padding(bottom = 50.dp).padding(40.dp), // Fill the entire screen
                 contentAlignment = Alignment.BottomEnd, // Center the Icon within the Box
             ) {
-                Icon(
-                    Icons.Rounded.ArrowForward ,
-                    contentDescription = "Arrow Forward Icon", // Provide content description for accessibility
-                    modifier = Modifier
-                        .size(50.dp) // Set the size of the Icon
-                        .clickable { navController.navigate("registration") },
-                )
+                LargeFloatingActionButton(
+                    onClick = {},
+                    shape = CircleShape,
+                    modifier = Modifier.size(60.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ArrowForward,
+                        contentDescription = "Large floating action button",
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
             }
 
 

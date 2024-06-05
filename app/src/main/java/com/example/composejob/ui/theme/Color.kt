@@ -29,8 +29,9 @@ val i = Color(0xFF99C1E0)
 val o = Color(0xFFBAA2D9)
 val a = Color(0xFFACCDE7)
 val d = Color(0xFFBFD9ED)
-val f = Color(0xFFD4E5F3)
 val c = Color(0xFFE9F2F9)
+val f = Color(0xFFD4E5F3)
+
 
 
 fun myColors() {

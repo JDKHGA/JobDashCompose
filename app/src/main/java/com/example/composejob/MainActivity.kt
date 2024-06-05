@@ -1,6 +1,6 @@
 package com.example.composejob
 
-import LoginScreen
+import AddScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
