@@ -1,7 +1,6 @@
 package com.example.composejob
 
-import AddScreen
-import androidx.compose.foundation.layout.Box
+import AddJobPage
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -21,7 +20,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -40,7 +38,7 @@ data class BottomNavigationItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BottomNavigation(navController: NavController) {
+fun BottomNavigation(navController: NavController.Companion) {
     val navController = rememberNavController()
     val items = listOf(
         BottomNavigationItem(
@@ -141,7 +139,7 @@ fun BottomNavigation(navController: NavController) {
             ) {
                 composable("home") { HomeScreen() }
                 composable("chat") { ChatScreen() }
-                composable("add") { AddScreen() }
+                composable("add") { AddJobPage() }
                 composable("account") { AccountScreen() }
             }
         }

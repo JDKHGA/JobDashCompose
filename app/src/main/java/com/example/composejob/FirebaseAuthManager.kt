@@ -5,7 +5,7 @@ import android.content.Context
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 
-class FirebaseAuthManager(private val context: Context) {
+class  FirebaseAuthManager(private val context: Context) {
 
     private val auth: FirebaseAuth by lazy {
         FirebaseAuth.getInstance()

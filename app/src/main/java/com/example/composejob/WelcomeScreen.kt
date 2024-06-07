@@ -14,13 +14,13 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFloatingActionButton
-
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.White
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +41,9 @@ fun WelcomeScreen() {
 
     Box() {
         Box(
-            modifier = Modifier.fillMaxSize().background(color = f)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(color = f)
         ) {
             // Top right text
             Text(
@@ -53,7 +55,7 @@ fun WelcomeScreen() {
                 ),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 50.dp, end = 26.dp) // Combining paddings
+                    .padding(top = 40.dp, end = 40.dp) // Combining paddings
             )
 
 
@@ -113,18 +115,23 @@ fun WelcomeScreen() {
             }
 
             Box(
-                modifier = Modifier.fillMaxSize().padding(bottom = 50.dp).padding(40.dp), // Fill the entire screen
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = 50.dp)
+                    .padding(40.dp), // Fill the entire screen
                 contentAlignment = Alignment.BottomEnd, // Center the Icon within the Box
             ) {
                 LargeFloatingActionButton(
                     onClick = {},
                     shape = CircleShape,
                     modifier = Modifier.size(60.dp),
+                    containerColor = Color(0xFF468DC3)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.ArrowForward,
                         contentDescription = "Large floating action button",
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(30.dp),
+                        tint = White
                     )
                 }
             }
