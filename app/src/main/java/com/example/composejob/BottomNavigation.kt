@@ -46,6 +46,8 @@ fun BottomNavigation(navController: NavController.Companion) {
             selectedIcon = Icons.Filled.Home,
             unselectedIcon = Icons.Outlined.Home,
             hasNews = false,
+
+
         ),
         BottomNavigationItem(
             title = "Chat",

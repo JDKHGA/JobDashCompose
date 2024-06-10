@@ -117,7 +117,7 @@ fun WelcomeScreen() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = 50.dp)
+                    .padding(bottom = 40.dp)
                     .padding(40.dp), // Fill the entire screen
                 contentAlignment = Alignment.BottomEnd, // Center the Icon within the Box
             ) {
@@ -125,7 +125,7 @@ fun WelcomeScreen() {
                     onClick = {},
                     shape = CircleShape,
                     modifier = Modifier.size(60.dp),
-                    containerColor = Color(0xFF468DC3)
+                    containerColor = Color(0xFF468DC3) 
                 ) {
                     Icon(
                         imageVector = Icons.Filled.ArrowForward,
