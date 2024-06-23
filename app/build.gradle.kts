@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.google.gms.google.services)
+
 }
 
 android {
@@ -64,6 +65,7 @@ dependencies {
     implementation(libs.androidx.foundation.layout.android)
     implementation(libs.firebase.auth)
     implementation(libs.generativeai)
+    implementation(libs.firebase.firestore)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -72,12 +74,25 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    implementation("androidx.compose.material:material-icons-extended:1.6.7")
-    implementation("com.mohamedrejeb.richeditor:richeditor-compose:1.0.0-beta03")
+    implementation(libs.androidx.material.icons.extended)
+    implementation(libs.richeditor.compose)
+
     val nav_version = "2.7.7"
-    implementation("androidx.navigation:navigation-compose:$nav_version")
-    implementation("androidx.compose.material3:material3:1.0.0-alpha06")
-    implementation("io.coil-kt:coil-compose:2.1.0")
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.material3)
+    implementation(libs.coil.compose)
+
+    implementation(libs.androidx.compose.animation) // Use the appropriate version
+    implementation(libs.androidx.navigation.compose.v240) // Use the appropriate version
+
+    implementation(libs.accompanist.navigation.animation)
+    implementation(libs.accompanist.navigation.material)
+
+    implementation(libs.accompanist.navigation.animation.vversion)
+
+    implementation(libs.androidx.navigation.compose.v253) // Check for the latest version
+
+    implementation(libs.accompanist.navigation.animation.vversion)
 
 
 }

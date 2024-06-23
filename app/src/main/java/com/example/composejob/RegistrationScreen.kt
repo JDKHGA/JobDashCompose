@@ -1,55 +1,95 @@
 package com.example.composejob
 
+import android.annotation.SuppressLint
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.composejob.ui.theme.Mako
-import com.example.composejob.R
+import androidx.navigation.compose.rememberNavController
+import com.example.composejob.ui.theme.DarkSlateBlue
+import com.example.composejob.ui.theme.LightSky
 import java.util.Calendar
 
+@Suppress("VisualLintAccessibilityTestFramework", "VisualLintButtonSize", "VisualLintTextFieldSize")
+@SuppressLint("UnusedMaterialScaffoldPaddingParameter", "UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true)
 @Composable
-fun RegistrationScreen(navController: NavController) {
-
+fun CreateAccountScreen(navController: NavController = rememberNavController()) {
     var firstname by rememberSaveable { mutableStateOf("") }
     var lastname by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var confirmpassword by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
     var dob by rememberSaveable { mutableStateOf("") }
     var city by rememberSaveable { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var selectedCity by remember { mutableStateOf("") }
 
     val context = LocalContext.current
     val firebaseAuthManager = FirebaseAuthManager(context)
 
-    val icon =
-        if (passwordVisible) painterResource(id = R.drawable.visibility) else painterResource(id = R.drawable.visibility_off)
+    val calendar = Calendar.getInstance()
+    val datePickerDialog = android.app.DatePickerDialog(
+        context,
+        { _, year, month, dayOfMonth ->
+            dob = "$dayOfMonth/${month + 1}/$year"
+        },
+        calendar.get(Calendar.YEAR),
+        calendar.get(Calendar.MONTH),
+        calendar.get(Calendar.DAY_OF_MONTH)
+    )
+
+    val cities = listOf("New York", "Los Angeles", "Chicago", "Houston", "Phoenix")
 
     fun onRegisterClicked() {
         if (validateFields(context, firstname, lastname, email, password, confirmpassword)) {
@@ -66,249 +106,218 @@ fun RegistrationScreen(navController: NavController) {
         navController.navigate("login")
     }
 
-    // Date Picker dialog
-    val calendar = Calendar.getInstance()
-    val datePickerDialog = android.app.DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            dob = "$dayOfMonth/${month + 1}/$year"
-        },
-        calendar.get(Calendar.YEAR),
-        calendar.get(Calendar.MONTH),
-        calendar.get(Calendar.DAY_OF_MONTH)
-    )
+    Scaffold(
+        modifier = Modifier.background(color = LightSky),
 
-    // City options for dropdown menu
-    val cities = listOf("New York", "Los Angeles", "Chicago", "Houston", "Phoenix")
-    var expanded by remember { mutableStateOf(false) }
-    var selectedCity by remember { mutableStateOf(cities[0]) }
-
-
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(color = Color(0xFFB3E5FC))  // Replace with your primary theme color
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.Top,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.jb),
-                contentDescription = null,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .size(200.dp)
+                topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(text = "") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = LightSky,
+                    titleContentColor = Color.White
+                )
             )
-        }
+        },
+        bottomBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Already have an account?",
+                    color = Color.Gray
+                )
+                TextButton(
+                    onClick = { onSignInClicked() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = Color.Blue
+                    )
+                ) {
+                    Text(
+                        text = "Sign In",
+                        color = DarkSlateBlue
 
+                    )
+                }
+            }
+        }
+    ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp)
-                .align(Alignment.BottomCenter),
-            shape = RoundedCornerShape(25.dp),
-            elevation = CardDefaults.cardElevation(8.dp),
-            colors = CardDefaults.cardColors(
+                .padding(2.dp)
+                .padding(top = 80.dp)
+            .fillMaxHeight(1f), // Takes up 75% of the screen width
+
+        colors = CardDefaults.cardColors(
                 containerColor = Color.White
-            )
+            ),
+            elevation = CardDefaults.cardElevation(8.dp)
+
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = "Create your account",
-                    style = TextStyle(fontFamily = Mako),
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    style = TextStyle(
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 35.sp,
+                        color = DarkSlateBlue,
+                    )
                 )
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Connect with ...",
-                    color = Color.Black.copy(alpha = 0.7f),
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    style = TextStyle(fontFamily = Mako),
+                    text = "Fill in your details",
+                    style = MaterialTheme.typography.bodyMedium
                 )
-
+                Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     value = lastname,
                     onValueChange = { lastname = it },
-                    label = { Text(text = "Last Name") },
+                    label = { Text("Last Name") },
+                    modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Filled.Person,
-                            contentDescription = "Last Name"
+                            imageVector = Icons.Filled.AccountCircle,
+                            contentDescription = "Last Name Icon"
                         )
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    }
                 )
-
+                Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     value = firstname,
                     onValueChange = { firstname = it },
                     label = { Text("First Name(s)") },
+                    modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Filled.Person,
-                            contentDescription = "First Name(s)"
+                            imageVector = Icons.Filled.AccountCircle,
+                            contentDescription = "First Name Icon"
                         )
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    }
                 )
-
+                Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
                     label = { Text("Email") },
+                    modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Filled.Person,
-                            contentDescription = "Email"
+                            imageVector = Icons.Filled.Email,
+                            contentDescription = "Email Icon"
                         )
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    }
                 )
-
+                Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text("Password") },
+                    modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Lock,
-                            contentDescription = "Password"
+                            contentDescription = "Password Icon"
                         )
                     },
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                painter = icon,
-                                contentDescription = if (passwordVisible) "Hide password" else "Show password",
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
-
+                Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     value = confirmpassword,
                     onValueChange = { confirmpassword = it },
                     label = { Text("Confirm Password") },
+                    modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Lock,
-                            contentDescription = "Confirm Password"
+                            contentDescription = "Confirm Password Icon"
                         )
                     },
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                painter = icon,
-                                contentDescription = if (passwordVisible) "Hide password" else "Show password",
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
-
+                Spacer(modifier = Modifier.height(16.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    OutlinedTextField(
-                        value = dob,
-                        onValueChange = { },
-                        label = { Text("Date of Birth") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Filled.DateRange,
-                                contentDescription = "Date of Birth",
-                                modifier = Modifier
-
-                                    .clickable {
-                                        datePickerDialog.show()
-                                    }
-                            )
-                        },
+                    OutlinedButton(
+                        onClick = { datePickerDialog.show() },
                         modifier = Modifier
                             .weight(1f)
-                            .clickable {
-                                datePickerDialog.show()
-                            }
-                            .padding(end = 10.dp),
-                        readOnly = true
-                    )
-
-                    Box(modifier = Modifier.weight(1f)) {
-                        ExposedDropdownMenuBox(
-                            expanded = expanded,
-                            onExpandedChange = { expanded = !expanded }
-                        ) {
-
-                            OutlinedTextField(
-                                value = selectedCity,
-                                onValueChange = { city = it },
-                                label = { Text("City") },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Filled.LocationOn,
-                                        contentDescription = "City",
-                                        modifier = Modifier
-                                            .clickable { expanded = !expanded },
-                                    )
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                readOnly = true
+                            .padding(end = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color.Black,
+                            containerColor = Color.Transparent
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.CalendarToday,
+                            contentDescription = "Date of Birth Icon"
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(dob.ifEmpty { "Date of Birth" })
+                    }
+                    ExposedDropdownMenuBox(
+                        expanded = expanded,
+                        onExpandedChange = { expanded = !expanded }
+                    ) {
+                        OutlinedButton(
+                            onClick = { expanded = !expanded },
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 8.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color.Black,
+                                containerColor = Color.Transparent
                             )
-
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.LocationOn,
+                                contentDescription = "Select City Icon"
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(selectedCity.ifEmpty { "Select City" })
                         }
-
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            cities.forEach { city ->
+                                DropdownMenuItem(
+                                    text = { Text(text = city) },
+                                    onClick = {
+                                        selectedCity = city
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
-
-
-                Spacer(modifier = Modifier.height(10.dp))
-
+                Spacer(modifier = Modifier.height(16.dp))
                 Button(
                     onClick = { onRegisterClicked() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(60.dp),
-                ) {
-                    Text(text = "Sign Up")
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Already have an account?",
-                        fontSize = 15.sp,
-                        fontStyle = FontStyle.Italic
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = DarkSlateBlue,
+                        contentColor = Color.White
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Sign In",
-                        fontSize = 15.sp,
-                        fontStyle = FontStyle.Italic,
-                        fontWeight = FontWeight.Bold,
-                        color = Black,
-                        modifier = Modifier.clickable { onSignInClicked() }
-                    )
+                ) {
+                    Text("Sign Up")
                 }
             }
         }
     }
 }
+
