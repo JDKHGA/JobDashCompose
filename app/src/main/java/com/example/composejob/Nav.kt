@@ -11,20 +11,20 @@ import androidx.navigation.navArgument
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = "job_card", modifier = modifier) {
-        composable("job_card") {
-            JobCard(navController)
+    NavHost(navController = navController, startDestination = "home_screen", modifier = modifier) {
+        composable("home_screen") {
+            HomeScreen(navController)
         }
         composable("login") {
             LoginScreen(navController = navController)
 
         }
         composable(
-            "home_Screen/{serviceOfferId}",
+            "details_screen/{serviceOfferId}",
             arguments = listOf(navArgument("serviceOfferId") { type = NavType.StringType })
         ) { backStackEntry ->
             val serviceOfferId = backStackEntry.arguments?.getString("serviceOfferId")
-            HomeScreen(navController, serviceOfferId)
+            DetailsScreen(navController, serviceOfferId)
         }
     }
 }

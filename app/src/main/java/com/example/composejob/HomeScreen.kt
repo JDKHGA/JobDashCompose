@@ -57,7 +57,7 @@ import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.DeepBlack
 @OptIn(ExperimentalAnimationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController, serviceOfferId: String?) {
+fun DetailsScreen(navController: NavController, serviceOfferId: String?) {
     var serviceOffer by remember { mutableStateOf<ServiceOffer?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 

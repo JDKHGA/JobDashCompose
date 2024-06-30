@@ -147,15 +147,15 @@ fun BottomNavigation(navController: NavHostController) {
         floatingActionButtonPosition = FabPosition.Center
     ) { innerPadding ->
         NavHost(navController, startDestination = "job_card", Modifier.padding(innerPadding)) {
-            composable("job_card") { JobCard(navController) }
+            composable("home_screen") { HomeScreen(navController) }
             composable("chat") { ChatScreen() }
             composable("account") { AccountScreen() }
             composable("add") { AddJobPage(navController = navController) }
             composable(
-                "home_Screen/{serviceOfferId}",
+                "details_screen/{serviceOfferId}",
                 arguments = listOf(navArgument("serviceOfferId") { type = NavType.StringType })
             ) { backStackEntry ->
-                HomeScreen(
+                DetailsScreen(
                     navController = navController,
                     serviceOfferId = backStackEntry.arguments?.getString("serviceOfferId")
                 )

@@ -36,7 +36,7 @@ import androidx.navigation.NavOptions
 import com.example.composejob.ui.theme.Mako
 
 @Composable
-fun JobCard(navController: NavController) {
+fun HomeScreen(navController: NavController) {
     var serviceOffers by remember { mutableStateOf<List<ServiceOffer>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
 
