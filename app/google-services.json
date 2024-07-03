@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "240941801718",
+    "project_id": "composejob",
+    "storage_bucket": "composejob.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:240941801718:android:463008b788f9b9ea4f4cd7",
+        "android_client_info": {
+          "package_name": "com.example.composejob"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmHQ4IR9fOB2DwJz0qzGEAFfL3gyxmne4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

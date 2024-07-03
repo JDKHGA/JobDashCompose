@@ -1,6 +1,7 @@
 package com.example.composejob.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,16 +17,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.Feedback
-import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.RequestPage
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,21 +30,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.White
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.LightGray
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.PaleBlue
 
 
-@Preview
 @Composable
-fun AccountScreen() {
+fun ProfileScreen(navController: NavController) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -58,14 +54,13 @@ fun AccountScreen() {
                 .fillMaxWidth()
                 .background(color = White)
         ) {
-            Header()
+            ProfileHeader()
             Spacer(modifier = Modifier.height(10.dp))
-            SectionTitle(title = "My Account")
             LazyColumn(
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(accountOptions) { option ->
-                    AccountOptionCard(icon = option.icon, text = option.text)
+                items(profileOptions) { option ->
+                    ProfileOptionCard(text = option.text, navController = navController)
                 }
             }
         }
@@ -73,37 +68,40 @@ fun AccountScreen() {
 }
 
 @Composable
-fun Header() {
+fun ProfileHeader() {
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = "JobDash",
-            modifier = Modifier.padding(top = 20.dp),
-            fontSize = 27.sp,
-            fontWeight = FontWeight.Light,
-            style = TextStyle(fontFamily = Mako),
-            color = DarkSlateBlue,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            IconButton(
+                onClick = {  }
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = DarkSlateBlue // Replace with your desired color
+                )
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = "My Profile",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Light,
+                style = TextStyle(fontFamily = Mako),
+                color = DarkSlateBlue,
+            )
+        }
     }
 }
 
 @Composable
-fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        modifier = Modifier
-            .padding(20.dp),
-        fontSize = 25.sp,
-        fontWeight = FontWeight.Light,
-        style = TextStyle(fontFamily = Mako),
-        color = Color.Black,
-    )
-}
-
-@Composable
-fun AccountOptionCard(icon: ImageVector, text: String) {
+fun ProfileOptionCard(text: String, navController: NavController) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -117,16 +115,19 @@ fun AccountOptionCard(icon: ImageVector, text: String) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(16.dp)
+                .clickable {
+                    when (text) {
+                        "Identity Details" -> navController.navigate("identityDetails")
+                        "Payment Account Details" -> navController.navigate("paymentAccountDetails")
+                        "Location Settings" -> navController.navigate("locationSettings")
+                        "Username & Email Settings" -> navController.navigate("usernameEmailSettings")
+                        "Password Settings" -> navController.navigate("passwordSettings")
+                    }
+                },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = Color.Black,
-                modifier = Modifier.size(24.dp)
-            )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = text,
@@ -144,14 +145,13 @@ fun AccountOptionCard(icon: ImageVector, text: String) {
     }
 }
 
-data class AccountOption(val icon: ImageVector, val text: String)
 
-val accountOptions = listOf(
-    AccountOption(Icons.Default.Person, "Profile"),
-    AccountOption(Icons.Default.RequestPage, "Job Requests"),
-    AccountOption(Icons.Default.Person, "Job Orders"),
-    AccountOption(Icons.Default.Policy, "Our Policies"),
-    AccountOption(Icons.Default.Settings, "Settings"),
-    AccountOption(Icons.Default.Feedback, "Reports / Feedback"),
-    AccountOption(Icons.Default.Logout, "Logout")
+data class ProfileOption(val text: String)
+
+val profileOptions = listOf(
+    ProfileOption("Identity Details"),
+    ProfileOption("Payment Account Details"),
+    ProfileOption("Location Settings"),
+    ProfileOption("Username & Email Settings"),
+    ProfileOption("Password Settings"),
 )
