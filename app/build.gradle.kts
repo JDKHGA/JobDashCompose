@@ -66,6 +66,8 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.generativeai)
     implementation(libs.firebase.firestore)
+    implementation(libs.play.services.maps)
+    implementation(libs.androidx.constraintlayout)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -73,26 +75,20 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.richeditor.compose)
-
-    val nav_version = "2.7.7"
     implementation(libs.androidx.navigation.compose)
     implementation(libs.material3)
     implementation(libs.coil.compose)
-
     implementation(libs.androidx.compose.animation) // Use the appropriate version
     implementation(libs.androidx.navigation.compose.v240) // Use the appropriate version
-
     implementation(libs.accompanist.navigation.animation)
     implementation(libs.accompanist.navigation.material)
-
     implementation(libs.accompanist.navigation.animation.vversion)
-
     implementation(libs.androidx.navigation.compose.v253) // Check for the latest version
-
     implementation(libs.accompanist.navigation.animation.vversion)
+    implementation(libs.play.services.maps.v1810)
+    implementation(libs.play.services.location)
 
 
 }

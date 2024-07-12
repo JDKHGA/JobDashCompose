@@ -1,4 +1,4 @@
-package com.example.composejob
+package com.example.composejob.firebase
 
 import android.content.Context
 import android.widget.Toast

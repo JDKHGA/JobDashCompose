@@ -40,29 +40,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
+import com.example.composejob.firebase.addIdentityDetailsToFirestore
+import com.example.composejob.models.IdentityDetails
 import com.example.composejob.ui.theme.DarkSlateBlue
-import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.PaleBlue
 import java.io.File
 
 @Preview
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Identity() {
+fun IdentityScreen() {
 
     var userInput by remember { mutableStateOf("") }
     var userInput2 by remember { mutableStateOf("") }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     var selectedImageUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
     val context = LocalContext.current
-
 
     val multiplePhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(),
@@ -87,6 +86,18 @@ fun Identity() {
         return FileProvider.getUriForFile(context, "com.example.composejob.fileprovider", imageFile)
     }
 
+    fun saveIdentityDetails() {
+        val identityDetails = IdentityDetails(
+            fullName = userInput,
+            nationalIdOrPassportNo = userInput2,
+            imageUris = selectedImageUris.map { it.toString() }
+        )
+        addIdentityDetailsToFirestore(identityDetails, onSuccess = {
+            // Handle success
+        }, onFailure = { e ->
+            // Handle failure
+        })
+    }
 
     Surface(
         modifier = Modifier
@@ -95,8 +106,7 @@ fun Identity() {
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
-        )
-        {
+        ) {
             IdentityHeader()
             Spacer(modifier = Modifier.height(10.dp))
             LazyColumn {
@@ -104,12 +114,10 @@ fun Identity() {
                     TextField(
                         value = userInput,
                         onValueChange = { userInput = it },
-
                         modifier = Modifier.fillMaxWidth(),
                         label = {
                             Text("Full Name", fontSize = 10.sp)
                         },
-
                         colors = TextFieldDefaults.textFieldColors(
                             disabledTextColor = Color.Gray,
                             focusedTextColor = Color.Black,
@@ -120,25 +128,21 @@ fun Identity() {
                             unfocusedIndicatorColor = Color.Gray
                         ),
                         singleLine = true,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                        )
                     Text(
                         text = "Your name will have to match the name on your payment account",
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
                         fontWeight = FontWeight.Light,
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
                     Spacer(modifier = Modifier.height(30.dp))
                     TextField(
                         value = userInput2,
                         onValueChange = { userInput2 = it },
-
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Nation ID or Passport No. ", fontSize = 10.sp) },
-
                         colors = TextFieldDefaults.textFieldColors(
                             disabledTextColor = Color.Gray,
                             focusedTextColor = Color.Black,
@@ -149,17 +153,13 @@ fun Identity() {
                             unfocusedIndicatorColor = Color.Gray
                         ),
                         singleLine = true,
-
-                        )
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "Example GHA-XXXXXXXXX-X",
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
                         fontWeight = FontWeight.Light,
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
                     Spacer(modifier = Modifier.height(40.dp))
 
@@ -191,7 +191,6 @@ fun Identity() {
                                 contentDescription = "Camera Icon"
                             )
                             Spacer(modifier = Modifier.width(2.dp))
-
                             Text(text = "From Camera")
                         }
                     }
@@ -204,7 +203,6 @@ fun Identity() {
                                 modifier = Modifier
                                     .size(120.dp)
                                     .padding(vertical = 8.dp),
-
                                 contentScale = ContentScale.Crop
                             )
                         }
@@ -213,18 +211,13 @@ fun Identity() {
 
                     ElevatedButton(
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = { /*TODO*/ }
+                        onClick = { saveIdentityDetails() }
                     ) {
                         Text(text = "Update Identity Details")
-
                     }
                 }
-
-
             }
-
         }
-
     }
 }
 
@@ -238,7 +231,7 @@ fun IdentityHeader() {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp)
+                .padding(top = 5.dp)
         ) {
             IconButton(
                 onClick = { }
@@ -246,15 +239,14 @@ fun IdentityHeader() {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
-                    tint = DarkSlateBlue // Replace with your desired color
+                    tint = DarkSlateBlue
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(40.dp))
             Text(
                 text = "Identity Settings",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Light,
-                style = TextStyle(fontFamily = Mako),
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
                 color = DarkSlateBlue,
             )
         }

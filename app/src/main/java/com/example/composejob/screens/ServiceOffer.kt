@@ -1,4 +1,4 @@
-package com.example.composejob
+package com.example.composejob.screens
 
 import android.content.Context
 import android.net.Uri
@@ -41,20 +41,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
-import com.example.composejob.ui.theme.Mako
+import com.example.composejob.firebase.addServiceOfferToFirestore
+import com.example.composejob.models.ServiceOffer
+import com.example.composejob.richtexteditor.RichTextEditorWithToolbar
 import com.google.firebase.auth.FirebaseAuth
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddServiceScreen(navController: NavController) {
+fun AddOfferScreen(navController: NavController) {
     var userInput by remember { mutableStateOf("") }
     val fixedText = "I will "
     val fixedText2 = "GH₵ "
@@ -75,7 +76,7 @@ fun AddServiceScreen(navController: NavController) {
     val expanded = remember { mutableStateOf(false) }
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
 
-    val richTextState = remember { RichTextState() }
+    val richTextState = remember { com.example.composejob.richtexteditor.RichTextState() }
 
     val multiplePhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(),
@@ -115,9 +116,6 @@ fun AddServiceScreen(navController: NavController) {
                         text = "Title",
                         modifier = Modifier.padding(bottom = 8.dp),
                         fontSize = 16.sp,
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -150,9 +148,6 @@ fun AddServiceScreen(navController: NavController) {
                         text = "Category",
                         modifier = Modifier.padding(bottom = 8.dp),
                         fontSize = 16.sp,
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -200,9 +195,6 @@ fun AddServiceScreen(navController: NavController) {
                         text = "Description",
                         fontSize = 16.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
 
                     RichTextEditorWithToolbar(state = richTextState)
@@ -214,19 +206,14 @@ fun AddServiceScreen(navController: NavController) {
                         fontSize = 13.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
                         fontWeight = FontWeight.Light,
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
+
                     Spacer(modifier = Modifier.height(20.dp))
 
                     Text(
                         text = "Pictures / Images (Optional) ",
                         fontSize = 16.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
 
                     Row(
@@ -270,19 +257,17 @@ fun AddServiceScreen(navController: NavController) {
                                 modifier = Modifier
                                     .size(120.dp)
                                     .padding(vertical = 8.dp),
-
                                 contentScale = ContentScale.Crop
                             )
                         }
                     }
+
                     Spacer(modifier = Modifier.height(20.dp))
+
                     Text(
                         text = "Amount ",
                         fontSize = 16.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
 
                     TextField(
@@ -304,15 +289,14 @@ fun AddServiceScreen(navController: NavController) {
                         ),
                         singleLine = true,
                     )
+
                     Spacer(modifier = Modifier.height(10.dp))
+
                     Text(
                         text = "How much you're willing to charge.",
                         fontSize = 13.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
                         fontWeight = FontWeight.Light,
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -321,9 +305,6 @@ fun AddServiceScreen(navController: NavController) {
                         text = "Completion time in hours",
                         fontSize = 16.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
-                        style = TextStyle(
-                            fontFamily = Mako
-                        )
                     )
 
                     TextField(
@@ -364,7 +345,6 @@ fun AddServiceScreen(navController: NavController) {
                                             "Service offer added successfully!",
                                             Toast.LENGTH_SHORT,
                                         ).show()
-                                        navController.navigate("job_card")
                                     },
                                     onFailure = { e ->
                                         Toast.makeText(
@@ -385,7 +365,6 @@ fun AddServiceScreen(navController: NavController) {
                     ) {
                         Text(text = "Add Service Offer")
                     }
-
                 }
             }
         }

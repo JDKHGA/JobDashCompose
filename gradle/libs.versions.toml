@@ -16,6 +16,8 @@ composeBom = "2024.06.00"
 material3 = "1.2.1"
 materialIconsExtended = "1.6.8"
 navigationComposeVersion = "2.4.0"
+playServicesLocation = "21.0.1"
+playServicesMapsVersion = "18.1.0"
 richeditorCompose = "1.0.0-beta03"
 runtimeAndroid = "1.6.8"
 foundationLayoutAndroid = "1.6.8"
@@ -27,6 +29,8 @@ firebaseFirestore = "25.0.0"
 ksp = "2.0.0-1.0.22"
 composeAnimation = "1.7.0-beta03"
 navigationCompose = "2.7.7"
+playServicesMaps = "19.0.0"
+constraintlayout = "2.1.4"
 
 
 [libraries]
@@ -62,7 +66,11 @@ generativeai = { group = "com.google.ai.client.generativeai", name = "generative
 androidx-material3-android = { group = "androidx.compose.material3", name = "material3-android", version.ref = "material3Android" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore", version.ref = "firebaseFirestore" }
 material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
+play-services-maps-v1810 = { module = "com.google.android.gms:play-services-maps", version.ref = "playServicesMapsVersion" }
 richeditor-compose = { module = "com.mohamedrejeb.richeditor:richeditor-compose", version.ref = "richeditorCompose" }
+play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -1,4 +1,4 @@
-package com.example.composejob
+package com.example.composejob.screens
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -33,11 +33,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import com.example.composejob.screens.Account.AccountScreen
+import com.example.composejob.screens.Account.AccountScreenContent
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.MediumSkyBlue
 
@@ -45,9 +43,8 @@ data class BottomNavigationItem(
     val title: String,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
-    val badgeCount: Int? = null
+    val badgeCount: Int? = null,
 )
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,8 +86,8 @@ fun BottomNavigation(navController: NavHostController) {
                         onClick = {
                             selectedItemIndex = index
                             when (index) {
-                                0 -> navController.navigate("job_card")
-                                1 -> navController.navigate("chat")
+                                0 -> navController.navigate("home_screen")
+                                1 -> navController.navigate("chat_list") // Navigate to the chat list
                                 2 -> navController.navigate("account")
                             }
                         },
@@ -149,18 +146,24 @@ fun BottomNavigation(navController: NavHostController) {
     ) { innerPadding ->
         NavHost(navController, startDestination = "home_screen", Modifier.padding(innerPadding)) {
             composable("home_screen") { HomeScreen(navController) }
-            composable("chat") { ChatScreen() }
-            composable("account") { AccountScreen() }
+            // Define the route for the ChatListScreen
+            composable("chat_list") { ChatListScreen(navController) }
+            composable("account") { AccountScreenContent() }
             composable("add") { AddJobPage(navController = navController) }
-            composable(
-                "details_screen/{serviceOfferId}",
-                arguments = listOf(navArgument("serviceOfferId") { type = NavType.StringType })
-            ) { backStackEntry ->
-                DetailsScreen(
-                    navController = navController,
-                    serviceOfferId = backStackEntry.arguments?.getString("serviceOfferId")
-                )
+            composable("service_offer_details/{serviceOfferId}") { backStackEntry ->
+                val serviceOfferId = backStackEntry.arguments?.getString("serviceOfferId") ?: ""
+                ServiceOfferDetails(navController, serviceOfferId)
+            }
+            composable("service_request_details/{serviceRequestId}") { backStackEntry ->
+                val serviceRequestId = backStackEntry.arguments?.getString("serviceRequestId") ?: ""
+                ServiceRequestDetails(navController, serviceRequestId)
+            }
+            // Add the route for the chat screen
+            composable("chat_screen/{userId}") { backStackEntry ->
+                val userId = backStackEntry.arguments?.getString("userId") ?: ""
+                ChatScreen(navController, userId)
             }
         }
     }
 }
+

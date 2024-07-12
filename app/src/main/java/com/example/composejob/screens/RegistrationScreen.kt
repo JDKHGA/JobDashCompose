@@ -1,4 +1,4 @@
-package com.example.composejob
+package com.example.composejob.screens
 
 import android.annotation.SuppressLint
 import android.widget.Toast
@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.composejob.firebase.FirebaseAuthManager
+import com.example.composejob.firebase.validateFields
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.LightSky
 import java.util.Calendar

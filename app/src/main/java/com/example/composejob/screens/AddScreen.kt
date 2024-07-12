@@ -1,4 +1,4 @@
-package com.example.composejob
+package com.example.composejob.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -29,8 +29,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.composejob.screens.AddRequestScreen
 import com.example.composejob.ui.theme.DarkSlateBlue
+
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
@@ -90,8 +90,8 @@ fun AddJobPage(navController: NavController) {
                     }
                 ) { tabIndex ->
                     when (tabIndex) {
-                        0 -> AddServiceScreen(navController = navController)
-                        1 -> AddRequestScreen()
+                        0 -> AddOfferScreen(navController = navController)
+                        1 -> AddRequestScreen(navController = navController)
                     }
                 }
             }

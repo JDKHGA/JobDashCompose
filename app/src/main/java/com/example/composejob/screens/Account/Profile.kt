@@ -1,4 +1,4 @@
-package com.example.composejob.screens
+package com.example.composejob.screens.Account
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,15 +35,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.LightGray
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.PaleBlue
 
-
+@Preview
 @Composable
-fun ProfileScreen(navController: NavController) {
+fun ProfileScreen() {
+
+
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -60,7 +61,7 @@ fun ProfileScreen(navController: NavController) {
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(profileOptions) { option ->
-                    ProfileOptionCard(text = option.text, navController = navController)
+                    ProfileOptionCard(text = option.text)
                 }
             }
         }
@@ -88,7 +89,7 @@ fun ProfileHeader() {
                     tint = DarkSlateBlue // Replace with your desired color
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(20.dp))
             Text(
                 text = "My Profile",
                 fontSize = 24.sp,
@@ -101,7 +102,7 @@ fun ProfileHeader() {
 }
 
 @Composable
-fun ProfileOptionCard(text: String, navController: NavController) {
+fun ProfileOptionCard(text: String) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -117,13 +118,7 @@ fun ProfileOptionCard(text: String, navController: NavController) {
                 .fillMaxWidth()
                 .padding(16.dp)
                 .clickable {
-                    when (text) {
-                        "Identity Details" -> navController.navigate("identityDetails")
-                        "Payment Account Details" -> navController.navigate("paymentAccountDetails")
-                        "Location Settings" -> navController.navigate("locationSettings")
-                        "Username & Email Settings" -> navController.navigate("usernameEmailSettings")
-                        "Password Settings" -> navController.navigate("passwordSettings")
-                    }
+
                 },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween

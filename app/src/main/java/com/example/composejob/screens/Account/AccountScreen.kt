@@ -1,6 +1,7 @@
 package com.example.composejob.screens.Account
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,19 +40,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.rememberNavController
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.LightGray
-import com.example.composejob.ui.theme.Mako
-import com.example.composejob.ui.theme.PaleBlue
+import com.example.composejob.ui.theme.PaleBlue as PaleBlue1
+import com.example.composejob.ui.theme.Mako as Mako1
 
 
-@Preview
 @Composable
 fun AccountScreen() {
+    val navController = rememberNavController()
+
+
+}
+@Preview
+@Composable
+fun AccountScreenContent() {
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = PaleBlue)
+            .background(color = PaleBlue1)
     ) {
         Column(
             modifier = Modifier
@@ -65,7 +73,13 @@ fun AccountScreen() {
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(accountOptions) { option ->
-                    AccountOptionCard(icon = option.icon, text = option.text)
+                    AccountOptionCard(
+                        icon = option.icon,
+                        text = option.text,
+                        onClick = {
+
+                        }
+                    )
                 }
             }
         }
@@ -83,7 +97,7 @@ fun Header() {
             modifier = Modifier.padding(top = 20.dp),
             fontSize = 27.sp,
             fontWeight = FontWeight.Light,
-            style = TextStyle(fontFamily = Mako),
+            style = TextStyle(fontFamily = Mako1),
             color = DarkSlateBlue,
         )
     }
@@ -97,17 +111,18 @@ fun SectionTitle(title: String) {
             .padding(20.dp),
         fontSize = 25.sp,
         fontWeight = FontWeight.Light,
-        style = TextStyle(fontFamily = Mako),
+        style = TextStyle(fontFamily = Mako1),
         color = Color.Black,
     )
 }
 
 @Composable
-fun AccountOptionCard(icon: ImageVector, text: String) {
+fun AccountOptionCard(icon: ImageVector, text: String, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(16.dp)
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(8.dp),
         elevation = CardDefaults.cardElevation(5.dp),
         colors = CardDefaults.cardColors(
@@ -130,7 +145,7 @@ fun AccountOptionCard(icon: ImageVector, text: String) {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = text,
-                style = TextStyle(fontFamily = Mako),
+                style = TextStyle(fontFamily = Mako1),
                 color = Color.Black
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -142,6 +157,43 @@ fun AccountOptionCard(icon: ImageVector, text: String) {
             )
         }
     }
+}
+
+
+@Composable
+fun JobRequestsScreen() {
+    // Content for Job Requests screen
+    Text("Job Requests Screen")
+}
+
+@Composable
+fun JobOrdersScreen() {
+    // Content for Job Orders screen
+    Text("Job Orders Screen")
+}
+
+@Composable
+fun OurPoliciesScreen() {
+    // Content for Our Policies screen
+    Text("Our Policies Screen")
+}
+
+@Composable
+fun SettingsScreen() {
+    // Content for Settings screen
+    Text("Settings Screen")
+}
+
+@Composable
+fun ReportsFeedbackScreen() {
+    // Content for Reports / Feedback screen
+    Text("Reports / Feedback Screen")
+}
+
+@Composable
+fun LogoutScreen() {
+    // Content for Logout screen
+    Text("Logout Screen")
 }
 
 data class AccountOption(val icon: ImageVector, val text: String)

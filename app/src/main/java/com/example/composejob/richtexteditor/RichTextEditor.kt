@@ -1,4 +1,4 @@
-package com.example.composejob
+package com.example.composejob.richtexteditor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

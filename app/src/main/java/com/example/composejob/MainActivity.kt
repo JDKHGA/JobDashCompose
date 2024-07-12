@@ -6,19 +6,17 @@ import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.navigation.compose.rememberNavController
-import com.example.composejob.screens.Account.Identity
-import com.example.composejob.ui.theme.ComposeJobTheme
+import com.example.composejob.screens.BottomNavigation
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            ComposeJobTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     val navController = rememberNavController()
-                    Identity()
+                    BottomNavigation(navController = navController)
                 }
-            }
+
         }
     }
 }

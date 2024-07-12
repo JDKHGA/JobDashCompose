@@ -72,7 +72,7 @@ val PaleGreen = Color(0xFF98FB98)
 val LimeGreen = Color(0xFF32CD32)
 val MintGreen = Color(0xFF98FF98)
 
-
+val WorkmorrBlue = Color(0xFF007BFF)
 //Usage Example:
 //ForestGreen: Use this for large areas such as backgrounds and main elements.
 //MediumSeaGreen: Apply this for secondary elements like cards, sidebars, or containers.
