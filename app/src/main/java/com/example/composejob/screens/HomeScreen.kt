@@ -15,10 +15,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.composejob.firebase.getUserData
 import com.example.composejob.models.ServiceOffer
 import com.example.composejob.models.ServiceRequest
 import com.example.composejob.ui.theme.Mako
@@ -42,56 +49,58 @@ import kotlinx.coroutines.tasks.await
 
 @Composable
 fun HomeScreen(navController: NavController) {
-    // Reference to Firestore instance
     val db = FirebaseFirestore.getInstance()
-
-    // MutableState for holding service data
     var serviceOffers by remember { mutableStateOf<List<ServiceOffer>>(emptyList()) }
     var serviceRequests by remember { mutableStateOf<List<ServiceRequest>>(emptyList()) }
+    var searchText by remember { mutableStateOf("") } // Search text state
 
-    // Context for accessing LocalContext.current
-    val context = LocalContext.current
-
-    // Fetch service offers from Firestore
     LaunchedEffect(Unit) {
         try {
             val serviceOffersSnapshot = db.collection("serviceOffers").get().await()
             serviceOffers = serviceOffersSnapshot.toObjects(ServiceOffer::class.java)
         } catch (e: Exception) {
-            // Handle errors or logging
             Log.e("HomeScreen", "Error fetching service offers: ${e.message}")
         }
     }
 
-    // Fetch service requests from Firestore
     LaunchedEffect(Unit) {
         try {
             val serviceRequestsSnapshot = db.collection("serviceRequests").get().await()
             serviceRequests = serviceRequestsSnapshot.toObjects(ServiceRequest::class.java)
         } catch (e: Exception) {
-            // Handle errors or logging
             Log.e("HomeScreen", "Error fetching service requests: ${e.message}")
         }
     }
 
-    // Combine service offers and requests for rendering
     val combinedList = serviceOffers + serviceRequests
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2), // Two cards per row
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .padding(horizontal = 8.dp)
-            .padding(top = 8.dp)
-    ) {
-        items(combinedList) { item ->
-            when (item) {
-                is ServiceOffer -> {
-                    ServiceCard(navController, item)
+    Column(modifier = Modifier.fillMaxSize()) {
+        HomeSearchBar(searchText) { newSearchText ->
+            searchText = newSearchText
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .padding(horizontal = 8.dp)
+                .padding(top = 8.dp)
+                .weight(1f) // Allow the grid to take up remaining space
+        ) {
+            items(combinedList.filter { item ->
+                when (item) {
+                    is ServiceOffer -> item.title.contains(searchText, ignoreCase = true)
+                    is ServiceRequest -> item.title.contains(searchText, ignoreCase = true)
+                    else -> false
                 }
-                is ServiceRequest -> {
-                    ServiceCard(navController, item)
+            }) { item ->
+                when (item) {
+                    is ServiceOffer -> {
+                        ServiceCard(navController, item)
+                    }
+                    is ServiceRequest -> {
+                        ServiceCard(navController, item)
+                    }
                 }
             }
         }
@@ -100,7 +109,26 @@ fun HomeScreen(navController: NavController) {
 
 @Composable
 private fun ServiceCard(navController: NavController, service: Any) {
-    // Navigation logic
+    var firstname by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(service) {
+        val userId = when (service) {
+            is ServiceOffer -> service.userId
+            is ServiceRequest -> service.userId
+            else -> null
+        }
+
+        userId?.let {
+            try {
+                val userData = getUserData(it)
+                firstname = userData?.firstname
+                Log.d("ServiceCard", "Fetched firstname: $firstname for userId: $it")
+            } catch (e: Exception) {
+                Log.e("ServiceCard", "Error fetching user data: ${e.message}")
+            }
+        }
+    }
+
     val onClick: () -> Unit = {
         val itemId = when (service) {
             is ServiceOffer -> service.id
@@ -121,7 +149,6 @@ private fun ServiceCard(navController: NavController, service: Any) {
         }
     }
 
-    // Card UI
     OutlinedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -132,6 +159,15 @@ private fun ServiceCard(navController: NavController, service: Any) {
             .clickable(onClick = onClick)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+            firstname?.let {
+                Text(
+                    text = it,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = TextStyle(fontFamily = Mako)
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
             Text(
                 text = if (service is ServiceOffer) service.title else (service as ServiceRequest).title,
                 fontSize = 15.sp,
@@ -148,7 +184,6 @@ private fun ServiceCard(navController: NavController, service: Any) {
                 style = TextStyle(fontFamily = Mako)
             )
             Spacer(modifier = Modifier.height(10.dp))
-
             Box(modifier = Modifier.fillMaxSize()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -168,4 +203,23 @@ private fun ServiceCard(navController: NavController, service: Any) {
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeSearchBar(searchText: String, onSearchTextChanged: (String) -> Unit) {
+    TextField(
+        value = searchText,
+        onValueChange = onSearchTextChanged,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        placeholder = { Text("Search for jobs...") },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
+        colors = TextFieldDefaults.textFieldColors(
+            containerColor = Color.LightGray,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        )
+    )
 }

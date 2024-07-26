@@ -41,10 +41,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.composejob.firebase.addIdentityDetailsToFirestore
 import com.example.composejob.models.IdentityDetails
@@ -52,10 +52,10 @@ import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.PaleBlue
 import java.io.File
 
-@Preview
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IdentityScreen() {
+fun IdentityScreen(navController: NavController) {
 
     var userInput by remember { mutableStateOf("") }
     var userInput2 by remember { mutableStateOf("") }

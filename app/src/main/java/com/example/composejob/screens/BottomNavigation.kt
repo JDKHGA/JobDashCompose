@@ -1,8 +1,8 @@
 package com.example.composejob.screens
 
+import android.util.Log
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AddCircle
@@ -11,33 +11,21 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.RequestQuote
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import com.example.composejob.screens.Account.AccountScreenContent
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.MediumSkyBlue
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
 data class BottomNavigationItem(
     val title: String,
@@ -49,6 +37,26 @@ data class BottomNavigationItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomNavigation(navController: NavHostController) {
+    val firestore = FirebaseFirestore.getInstance()
+    val currentUser = FirebaseAuth.getInstance().currentUser
+    val currentUserId = currentUser?.uid ?: ""
+    var newRequestCount by remember { mutableStateOf(0) }
+
+    // Listen for new requests in Firestore
+    LaunchedEffect(key1 = currentUserId) {
+        firestore.collection("requestsO")
+            .whereEqualTo("requesterId", currentUserId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.e("BottomNavigation", "Error listening for requests: ${error.message}")
+                } else {
+                    // Get the total number of new requests
+                    val newRequests = snapshot?.documents?.size ?: 0
+                    newRequestCount = newRequests
+                }
+            }
+    }
+
     val items = listOf(
         BottomNavigationItem(
             title = "Home",
@@ -64,6 +72,13 @@ fun BottomNavigation(navController: NavHostController) {
             title = "Account",
             icon = Icons.Outlined.AccountCircle,
             selectedIcon = Icons.Filled.AccountCircle
+        ),
+
+        BottomNavigationItem(
+            title = "Requests",
+            icon = Icons.Outlined.RequestQuote,
+            selectedIcon = Icons.Filled.Chat,
+            badgeCount = newRequestCount // Add badge count if needed
         )
     )
 
@@ -87,8 +102,9 @@ fun BottomNavigation(navController: NavHostController) {
                             selectedItemIndex = index
                             when (index) {
                                 0 -> navController.navigate("home_screen")
-                                1 -> navController.navigate("chat_list") // Navigate to the chat list
+                                1 -> navController.navigate("chat_list")
                                 2 -> navController.navigate("account")
+                                3 -> navController.navigate("request_screen")
                             }
                         },
                         label = {
@@ -144,26 +160,14 @@ fun BottomNavigation(navController: NavHostController) {
         },
         floatingActionButtonPosition = FabPosition.Center
     ) { innerPadding ->
-        NavHost(navController, startDestination = "home_screen", Modifier.padding(innerPadding)) {
-            composable("home_screen") { HomeScreen(navController) }
-            // Define the route for the ChatListScreen
-            composable("chat_list") { ChatListScreen(navController) }
-            composable("account") { AccountScreenContent() }
-            composable("add") { AddJobPage(navController = navController) }
-            composable("service_offer_details/{serviceOfferId}") { backStackEntry ->
-                val serviceOfferId = backStackEntry.arguments?.getString("serviceOfferId") ?: ""
-                ServiceOfferDetails(navController, serviceOfferId)
-            }
-            composable("service_request_details/{serviceRequestId}") { backStackEntry ->
-                val serviceRequestId = backStackEntry.arguments?.getString("serviceRequestId") ?: ""
-                ServiceRequestDetails(navController, serviceRequestId)
-            }
-            // Add the route for the chat screen
-            composable("chat_screen/{userId}") { backStackEntry ->
-                val userId = backStackEntry.arguments?.getString("userId") ?: ""
-                ChatScreen(navController, userId)
-            }
-        }
+        // Content within bottom navigation
+        // Typically, you'll display a screen here based on the selected item.
+        // For example:
+        //
+        // when (selectedItemIndex) {
+        //     0 -> HomeScreen()
+        //     1 -> ChatListScreen()
+        //     2 -> AccountScreen()
+        // }
     }
 }
-

@@ -1,10 +1,16 @@
 package com.example.composejob.firebase
 
+import android.util.Log
 import com.example.composejob.models.IdentityDetails
+import com.example.composejob.models.RequestO
+import com.example.composejob.models.RequestR
 import com.example.composejob.models.ServiceOffer
 import com.example.composejob.models.ServiceRequest
+import com.example.composejob.screens.User
+import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import kotlinx.coroutines.tasks.await
 
 fun addServiceOfferToFirestore(
     serviceOffer: ServiceOffer,
@@ -44,7 +50,6 @@ fun addServiceRequestToFirestore(
 }
 
 
-
 fun addIdentityDetailsToFirestore(
     identityDetails: IdentityDetails,
     onSuccess: () -> Unit,
@@ -63,23 +68,6 @@ fun addIdentityDetailsToFirestore(
         }
 }
 
-fun fetchIdentityDetails(
-    onSuccess: (List<IdentityDetails>) -> Unit,
-    onFailure: (Exception) -> Unit,
-) {
-    val db = Firebase.firestore
-    db.collection("identityDetails")
-        .get()
-        .addOnSuccessListener { snapshot ->
-            val details = snapshot.documents.mapNotNull { document ->
-                document.toObject(IdentityDetails::class.java)?.copy(id = document.id)
-            }
-            onSuccess(details)
-        }
-        .addOnFailureListener { exception ->
-            onFailure(exception)
-        }
-}
 
 fun fetchServiceOffers(onSuccess: (List<ServiceOffer>) -> Unit, onFailure: (Exception) -> Unit) {
     val db = Firebase.firestore
@@ -98,7 +86,7 @@ fun fetchServiceOffers(onSuccess: (List<ServiceOffer>) -> Unit, onFailure: (Exce
 
 fun fetchServiceRequests(
     onSuccess: (List<ServiceRequest>) -> Unit,
-    onFailure: (Exception) -> Unit
+    onFailure: (Exception) -> Unit,
 ) {
     val db = Firebase.firestore
     db.collection("serviceRequests")
@@ -114,3 +102,84 @@ fun fetchServiceRequests(
         }
 }
 
+
+data class UserData(
+    val userId: String = "",
+    val firstname: String = "",
+    val lastname: String = "",
+    val dob: String = "",
+    val selectedCity: String = "",
+    val profilePictureUrl: String = ""  // Add this line if it was missing
+) {
+    constructor() : this(
+        userId = "",
+        firstname = "",
+        lastname = "",
+        dob = "",
+        selectedCity = "",
+        profilePictureUrl = ""  // Add this line if it was missing
+    )
+}
+
+
+fun saveUserDataToFirestore(
+    userData: UserData,
+    onSuccess: () -> Unit,
+    onFailure: (String) -> Unit,
+) {
+    val db = FirebaseFirestore.getInstance()
+    val userRef = db.collection("users").document(userData.userId)
+
+    val userDataMap = hashMapOf(
+        "firstname" to userData.firstname,
+        "lastname" to userData.lastname,
+        "dob" to userData.dob,
+        "city" to userData.selectedCity
+    )
+
+    userRef.set(userDataMap)
+        .addOnSuccessListener { onSuccess() }
+        .addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Failed to save user data")
+        }
+}
+
+
+suspend fun getUserData(userId: String): User? {
+    val firestore = FirebaseFirestore.getInstance()
+    return try {
+        val docRef = firestore.collection("users").document(userId)
+        val snapshot = docRef.get().await()
+        snapshot.toObject(User::class.java)
+    } catch (e: Exception) {
+        Log.e("getUserData", "Error fetching user data: ${e.message}")
+        null
+    }
+}
+
+
+suspend fun sendRequestO(serviceOfferId: String, requesterId: String, message: String) {
+    val firestore = FirebaseFirestore.getInstance()
+    val requestId = firestore.collection("requestsO").document().id
+    val request = RequestO(
+        id = requestId,
+        serviceOfferId = serviceOfferId,
+        requesterId = requesterId,
+        message = message,
+        timestamp = System.currentTimeMillis()
+    )
+    firestore.collection("requestsO").document(requestId).set(request).await()
+}
+
+suspend fun sendRequestR(serviceRequestId: String, requesterId: String, message: String) {
+    val firestore = FirebaseFirestore.getInstance()
+    val requestId = firestore.collection("requestsR").document().id
+    val request = RequestR(
+        id = requestId,
+        serviceRequestId = serviceRequestId,
+        requesterId = requesterId,
+        message = message,
+        timestamp = System.currentTimeMillis()
+    )
+    firestore.collection("requestsR").document(requestId).set(request).await()
+}

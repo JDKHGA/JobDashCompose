@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -32,19 +33,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.LightGray
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.PaleBlue
 
-@Preview
+// ... (Rest of your code from the previous example)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen() {
-
-
+fun ProfileScreen(navController: NavController) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -55,13 +56,13 @@ fun ProfileScreen() {
                 .fillMaxWidth()
                 .background(color = White)
         ) {
-            ProfileHeader()
+            ProfileHeader(navController)
             Spacer(modifier = Modifier.height(10.dp))
             LazyColumn(
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(profileOptions) { option ->
-                    ProfileOptionCard(text = option.text)
+                    ProfileOptionCard(option.text, navController)
                 }
             }
         }
@@ -69,7 +70,7 @@ fun ProfileScreen() {
 }
 
 @Composable
-fun ProfileHeader() {
+fun ProfileHeader(navController: NavController) {
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
@@ -81,7 +82,7 @@ fun ProfileHeader() {
                 .padding(16.dp)
         ) {
             IconButton(
-                onClick = {  }
+                onClick = { navController.popBackStack() } // Navigate back
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -102,7 +103,7 @@ fun ProfileHeader() {
 }
 
 @Composable
-fun ProfileOptionCard(text: String) {
+fun ProfileOptionCard(text: String, navController: NavController) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -118,7 +119,13 @@ fun ProfileOptionCard(text: String) {
                 .fillMaxWidth()
                 .padding(16.dp)
                 .clickable {
-
+                    when (text) {
+                        "Identity Details" -> navController.navigate("identityDetails")
+                        "Payment Account Details" -> navController.navigate("paymentDetails")
+                        "Location Settings" -> navController.navigate("locationSettings")
+                        "Username & Email Settings" -> navController.navigate("usernameEmailSettings")
+                        "Password Settings" -> navController.navigate("passwordSettings")
+                    }
                 },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -139,7 +146,6 @@ fun ProfileOptionCard(text: String) {
         }
     }
 }
-
 
 data class ProfileOption(val text: String)
 

@@ -68,6 +68,8 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.play.services.maps)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.datastore.core.android)
+    implementation(libs.androidx.room.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -89,6 +91,8 @@ dependencies {
     implementation(libs.accompanist.navigation.animation.vversion)
     implementation(libs.play.services.maps.v1810)
     implementation(libs.play.services.location)
+
+    implementation("androidx.datastore:datastore-preferences:1.0.0")
 
 
 }

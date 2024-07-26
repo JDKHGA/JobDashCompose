@@ -37,25 +37,17 @@ import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavController
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.LightGray
-import com.example.composejob.ui.theme.PaleBlue as PaleBlue1
 import com.example.composejob.ui.theme.Mako as Mako1
+import com.example.composejob.ui.theme.PaleBlue as PaleBlue1
 
 
 @Composable
-fun AccountScreen() {
-    val navController = rememberNavController()
-
-
-}
-@Preview
-@Composable
-fun AccountScreenContent() {
+fun AccountScreen(navController: NavController) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -77,7 +69,15 @@ fun AccountScreenContent() {
                         icon = option.icon,
                         text = option.text,
                         onClick = {
-
+                            when (option.text) {
+                                "Profile" -> navController.navigate("profile")
+                                "Job Requests" -> navController.navigate("jobRequests")
+                                "Job Orders" -> navController.navigate("jobOrders")
+                                "Our Policies" -> navController.navigate("ourPolicies")
+                                "Settings" -> navController.navigate("settings")
+                                "Reports / Feedback" -> navController.navigate("reportsFeedback")
+                                "Logout" -> navController.navigate("logout")
+                            }
                         }
                     )
                 }
@@ -159,43 +159,6 @@ fun AccountOptionCard(icon: ImageVector, text: String, onClick: () -> Unit) {
     }
 }
 
-
-@Composable
-fun JobRequestsScreen() {
-    // Content for Job Requests screen
-    Text("Job Requests Screen")
-}
-
-@Composable
-fun JobOrdersScreen() {
-    // Content for Job Orders screen
-    Text("Job Orders Screen")
-}
-
-@Composable
-fun OurPoliciesScreen() {
-    // Content for Our Policies screen
-    Text("Our Policies Screen")
-}
-
-@Composable
-fun SettingsScreen() {
-    // Content for Settings screen
-    Text("Settings Screen")
-}
-
-@Composable
-fun ReportsFeedbackScreen() {
-    // Content for Reports / Feedback screen
-    Text("Reports / Feedback Screen")
-}
-
-@Composable
-fun LogoutScreen() {
-    // Content for Logout screen
-    Text("Logout Screen")
-}
-
 data class AccountOption(val icon: ImageVector, val text: String)
 
 val accountOptions = listOf(
@@ -203,7 +166,7 @@ val accountOptions = listOf(
     AccountOption(Icons.Default.RequestPage, "Job Requests"),
     AccountOption(Icons.Default.Person, "Job Orders"),
     AccountOption(Icons.Default.Policy, "Our Policies"),
-    AccountOption(Icons.Default.Settings, "Settings"),
+    AccountOption(Icons.Default.Settings, "Notification Settings"),
     AccountOption(Icons.Default.Feedback, "Reports / Feedback"),
     AccountOption(Icons.Default.Logout, "Logout")
 )

@@ -6,3 +6,5 @@ data class IdentityDetails(
     val nationalIdOrPassportNo: String = "",
     val imageUris: List<String> = listOf()
 )
+
+

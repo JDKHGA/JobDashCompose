@@ -5,6 +5,7 @@ import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
 class FirebaseAuthManager(private val context: Context) {
     private val auth: FirebaseAuth by lazy {
@@ -24,6 +25,7 @@ class FirebaseAuthManager(private val context: Context) {
                 }
             }
     }
+
 
     fun updateUserProfile(username: String, email: String, onComplete: (Boolean, String) -> Unit) {
         val user = auth.currentUser
@@ -68,15 +70,10 @@ class FirebaseAuthManager(private val context: Context) {
     }
 }
 
-fun sendMessage(senderId: String, receiverId: String, message: String) {
-    val db = FirebaseFirestore.getInstance()
-    val chatId = if (senderId < receiverId) "$senderId-$receiverId" else "$receiverId-$senderId"
-    val chatRef = db.collection("chats").document(chatId).collection("messages")
-    val messageData = hashMapOf(
-        "senderId" to senderId,
-        "receiverId" to receiverId,
-        "message" to message,
-        "timestamp" to com.google.firebase.firestore.FieldValue.serverTimestamp()
-    )
-    chatRef.add(messageData)
-}
+
+
+
+
+
+
+

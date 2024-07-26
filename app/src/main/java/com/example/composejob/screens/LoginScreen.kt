@@ -1,5 +1,9 @@
 package com.example.composejob.screens
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,15 +26,18 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,69 +53,116 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.example.composejob.R
 import com.example.composejob.ui.theme.BlueGray
+import com.example.composejob.ui.theme.DarkSlateBlue
 import com.google.firebase.auth.FirebaseAuth
 
+private const val PREFS_NAME = "login_prefs"
+private const val KEY_EMAIL = "email"
+private const val KEY_PASSWORD = "password"
+private const val KEY_REMEMBER_ME = "remember_me"
 
-@Preview
+fun saveLoginDetails(context: Context, email: String, password: String, rememberMe: Boolean) {
+    val sharedPreferences: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val editor = sharedPreferences.edit()
+    if (rememberMe) {
+        editor.putString(KEY_EMAIL, email)
+        editor.putString(KEY_PASSWORD, password)
+        editor.putBoolean(KEY_REMEMBER_ME, true)
+    } else {
+        editor.remove(KEY_EMAIL)
+        editor.remove(KEY_PASSWORD)
+        editor.putBoolean(KEY_REMEMBER_ME, false)
+    }
+    editor.apply()
+}
+
+fun getLoginDetails(context: Context): Pair<String, String> {
+    val sharedPreferences: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val email = sharedPreferences.getString(KEY_EMAIL, "") ?: ""
+    val password = sharedPreferences.getString(KEY_PASSWORD, "") ?: ""
+    return Pair(email, password)
+}
+
+fun isRememberMeChecked(context: Context): Boolean {
+    val sharedPreferences: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    return sharedPreferences.getBoolean(KEY_REMEMBER_ME, false)
+}
+
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun LoginScreen(navController: NavController = rememberNavController()) {
+fun LoginScreen(navController: NavController) {
+    val context = LocalContext.current
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var rememberMe by remember { mutableStateOf(false) }
+    var rememberMe by remember { mutableStateOf(isRememberMeChecked(context)) }
+    var loginError by remember { mutableStateOf(false) }
+    var showProgress by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (rememberMe) {
+            val (savedEmail, savedPassword) = getLoginDetails(context)
+            email = savedEmail
+            password = savedPassword
+        }
+    }
 
     val icon =
         if (passwordVisible) painterResource(id = R.drawable.visibility) else painterResource(id = R.drawable.visibility_off)
 
     val firebaseAuth = FirebaseAuth.getInstance()
-    val context = LocalContext.current
 
     fun login() {
+        showProgress = true
+        saveLoginDetails(context, email, password, rememberMe)
         firebaseAuth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener { task ->
+                showProgress = false
                 if (task.isSuccessful) {
                     Toast.makeText(context, "Login successful", Toast.LENGTH_SHORT).show()
+                    Log.d("LoginScreen", "Navigating to bottomNav")
                     navController.navigate("bottomNav")
                 } else {
+                    loginError = true
                     val errorMessage = task.exception?.message ?: "Login failed"
                     Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                    Log.e("LoginScreen", "Login failed: $errorMessage")
                 }
             }
     }
 
+    fun onSignUpClicked() {
+        navController.navigate("registration")
+    }
 
-    fun OnSignUpClicked() {
-    navController.navigate("registration")
-}
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(color = BlueGray)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp)
         ) {
             Image(
-                painter = painterResource(R.drawable.jb),
+                painter = painterResource(id = R.drawable.jb),
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
+                    .padding(top = 50.dp)
             )
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp)
-                    .align(Alignment.CenterHorizontally),
+                    .padding(top = 10.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(25.dp),
                 elevation = CardDefaults.cardElevation(8.dp)
@@ -120,7 +174,7 @@ fun LoginScreen(navController: NavController = rememberNavController()) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Hi, Welcome Back! 👋",
+                        text = "Welcome Back!",
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,
                             fontSize = 24.sp
@@ -130,18 +184,15 @@ fun LoginScreen(navController: NavController = rememberNavController()) {
                             .align(Alignment.CenterHorizontally)
                     )
 
-                    Text(
-                        text = "Please enter your email and password",
-                        style = TextStyle(
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 16.sp,
-                            color = Color.Gray
-                        ),
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    )
+                    if (loginError) {
+                        Text(
+                            text = "Invalid email or password",
+                            color = Color.Red,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
 
-                    Spacer(modifier = Modifier.height(30.dp))
-
+                    Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
@@ -153,7 +204,6 @@ fun LoginScreen(navController: NavController = rememberNavController()) {
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
-
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
@@ -176,7 +226,6 @@ fun LoginScreen(navController: NavController = rememberNavController()) {
                             }
                         }
                     )
-
                     Spacer(modifier = Modifier.height(20.dp))
 
                     Row(
@@ -188,7 +237,7 @@ fun LoginScreen(navController: NavController = rememberNavController()) {
                             onCheckedChange = { rememberMe = it },
                             modifier = Modifier.size(24.dp)
                         )
-                        Text(text = "Save login Info for later.")
+                        Text(text = "Remember me")
 
                         Spacer(modifier = Modifier.weight(1f))
 
@@ -200,24 +249,33 @@ fun LoginScreen(navController: NavController = rememberNavController()) {
                             modifier = Modifier.clickable { /* Handle forgot password */ }
                         )
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedButton(
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Button(
                         onClick = { login() },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .height(50.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = DarkSlateBlue,
+                            contentColor = Color.White
+                        ),
+                        enabled = !showProgress
                     ) {
-                        Text(text = "Login", fontWeight = FontWeight.Bold)
+                        if (showProgress) {
+                            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                        } else {
+                            Text(
+                                text = "Login",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-
-                    Spacer(modifier = Modifier.height(180.dp))
+                    Spacer(modifier = Modifier.height(40.dp))
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(20.dp),
+                            .padding(bottom = 40.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -227,17 +285,14 @@ fun LoginScreen(navController: NavController = rememberNavController()) {
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                         )
 
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         Text(
-                            text = "Sign Up",
-                            color = Color(0xFF007BFF),
+                            text = "Sign up here",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                            modifier = Modifier.clickable {
-                                OnSignUpClicked()
-                            }
+                            color = Color(0xFF007BFF),
+                            modifier = Modifier.clickable { onSignUpClicked() }
                         )
                     }
                 }

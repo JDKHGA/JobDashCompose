@@ -25,17 +25,16 @@ import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.composejob.R
 import com.example.composejob.ui.theme.DeepBlack
 import com.example.composejob.ui.theme.Mako
 
 
-@Preview
 @Composable
-fun WelcomeScreen() {
+fun WelcomeScreen(navController: NavController) {
 
     Surface() {
         Box(
@@ -119,7 +118,8 @@ fun WelcomeScreen() {
                 contentAlignment = Alignment.BottomEnd, // Center the Icon within the Box
             ) {
                 LargeFloatingActionButton(
-                    onClick = {},
+                    onClick = {                    navController.navigate("registration")
+                    },
                     shape = CircleShape,
                     modifier = Modifier.size(60.dp),
                     containerColor = Color(0xFF468DC3) 

@@ -1,104 +1,111 @@
 package com.example.composejob.screens
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FabPosition
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.rememberImagePainter
-import com.example.composejob.ui.theme.MediumSkyBlue
-import com.example.composejob.ui.theme.WorkmorrBlue
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
-// Data class to represent a chat item (without User)
-data class Chat(
-    val userId: String,
-    val userName: String,
-    val lastMessage: String,
-    val timestamp: String,
-    val unreadCount: Int,
-    val userImage: String,
-)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatListScreen(navController: NavController) {
-    // Sample Chat Data (Replace with actual data from your database)
-    val chatData = listOf(
-        Chat(
-            userId = "123",
-            userName = "John Doe",
-            lastMessage = "Hello, I'm interested in your service offer!",
-            timestamp = "10:00 AM",
-            unreadCount = 2,
-            userImage = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=870&q=80" // Replace with actual image URL
-        ),
-        Chat(
-            userId = "456",
-            userName = "Jane Smith",
-            lastMessage = "Great! Let's discuss the details.",
-            timestamp = "9:30 AM",
-            unreadCount = 0,
-            userImage = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=870&q=80" // Replace with actual image URL
-        )
-    )
+    val firestore = FirebaseFirestore.getInstance()
+    val currentUser = FirebaseAuth.getInstance().currentUser
+    val currentUserId = currentUser?.uid ?: ""
+    val chatItems = remember { mutableStateListOf<Chat>() }
+    var searchText by remember { mutableStateOf("") }
+
+    LaunchedEffect(key1 =currentUserId) {
+        try {
+            val chatsCollection = firestore.collection("chats")
+            chatsCollection.whereArrayContains("participants", currentUserId)
+                .addSnapshotListener { snapshot, error ->
+                    if (error != null) {
+                        Log.e("ChatListScreen", "Error listening for chats: ${error.message}")
+                        return@addSnapshotListener
+                    }
+
+                    chatItems.clear()
+                    snapshot?.documents?.forEach { document ->
+                        val chat = document.toObject(Chat::class.java)
+                        if (chat != null) {chat.id = document.id
+                            chatItems.add(chat)
+                        }
+                    }
+                }
+        } catch (e: Exception) {
+            Log.e("ChatListScreen", "Error fetching chats: ${e.message}")
+        }
+    }
 
     Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate("add") },
-                containerColor = MediumSkyBlue,
-                contentColor = Color.White
-            ) {
-                Icon(Icons.Filled.AddCircle, contentDescription = "Add")
-            }
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(text = "Chats", color = Color.White) },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
+            )
         },
-        floatingActionButtonPosition = FabPosition.Center
-    ) { innerPadding ->
+        floatingActionButton = {
+            FloatingActionButton(onClick = { /* TODO: Implement add new chat */ }) {
+                Icon(imageVector = Icons.Filled.Add, contentDescription = "Add New Chat")
+            }
+        }
+    ) { paddingValues ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(paddingValues)
+                .fillMaxSize()
         ) {
-            Text(
-                text = "Chats",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black,
-                modifier = Modifier.padding(top = 16.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            LazyColumn {
-                items(chatData) { chat ->
-                    ChatItem(navController, chat)
+            SearchBar(searchText, { searchText = it })
+            LazyColumn(modifier = Modifier.padding(vertical = 8.dp)) {
+                items(chatItems.filter{ chat ->
+                    chat.otherUser?.firstname?.contains(searchText, ignoreCase = true) ?: false
+                }) { chat ->
+                    ChatItem(chat, navController)
                 }
             }
         }
@@ -106,77 +113,78 @@ fun ChatListScreen(navController: NavController) {
 }
 
 @Composable
-fun ChatItem(navController: NavController, chat: Chat) {
-    Card(
+fun ChatItem(chat: Chat, navController: NavController) {
+    val currentUser = FirebaseAuth.getInstance().currentUser
+    val currentUserId = currentUser?.uid ?: ""
+    val otherUserId = if (chat.participants[0] == currentUserId) chat.participants[1] else chat.participants[0]
+
+    FetchOtherUserData(chat, otherUserId)
+
+    ChatItemRow(chat, navController)
+}
+
+@Composable
+fun FetchOtherUserData(chat: Chat, otherUserId: String) {
+    val firestore = FirebaseFirestore.getInstance()
+    LaunchedEffect(key1 = otherUserId) {
+        try {
+            val userDocument = firestore.collection("users").document(otherUserId).get().await()
+            val otherUser = userDocument.toObject(User::class.java)
+            chat.otherUser = otherUser
+        } catch (e: Exception) {
+            Log.e("ChatListScreen", "Error fetching user data: ${e.message}")
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchBar(searchText: String, onSearchTextChanged: (String) -> Unit) {
+    TextField(
+        value = searchText,
+        onValueChange = { onSearchTextChanged(it) },
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(16.dp),
+        placeholder = { Text("Search chats...") },
+        leadingIcon = { Icon(imageVector = Icons.Filled.Search, contentDescription = "Search") },
+        colors = TextFieldDefaults.textFieldColors(
+            containerColor = Color.LightGray,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        )
+    )
+}
+
+@Composable
+fun ChatItemRow(chat: Chat, navController: NavController) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
             .clickable {
-                navController.navigate("chat_screen/${chat.userId}")
-            },
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+                navController.navigate("chat/${chat.otherUser?.id}")
+            },verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        Image(
+            painter = rememberImagePainter(chat.otherUser?.profilePictureUrl),
+            contentDescription = "Profile Picture",
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(60.dp)
-                    .padding(end = 16.dp)
-            ) {
-                Image(
-                    painter = rememberImagePainter(chat.userImage),
-                    contentDescription = "User Profile Picture",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    text = chat.userName,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = chat.lastMessage,
-                    fontSize = 14.sp,
-                    color = Color.Gray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = chat.timestamp,
-                    fontSize = 12.sp,
-                    color = Color.Gray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (chat.unreadCount > 0) {
-                Badge(
-                    modifier = Modifier.padding(start = 8.dp),
-                    containerColor = WorkmorrBlue,
-                    contentColor = Color.White
-                ) {
-                    Text(
-                        text = chat.unreadCount.toString(),
-                        textAlign = TextAlign.Center,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(vertical = 2.dp, horizontal = 4.dp)
-                    )
-                }
-            }
+                .size(50.dp)
+                .clip(CircleShape),
+            contentScale = ContentScale.Crop
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            Text(
+                text = chat.otherUser?.firstname ?: "Unknown",
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = chat.lastMessage ?: "No messages yet",
+                color = Color.Gray
+            )
         }
+        Spacer(modifier = Modifier.weight(1f))
     }
 }

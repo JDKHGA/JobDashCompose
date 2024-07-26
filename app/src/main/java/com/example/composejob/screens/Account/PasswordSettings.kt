@@ -30,19 +30,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.example.composejob.firebase.FirebaseAuthManager
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.PaleBlue
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Preview
 @Composable
-fun PasswordSettings(navController: NavController = rememberNavController()) {
+fun PasswordSettings(navController: NavController) {
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }

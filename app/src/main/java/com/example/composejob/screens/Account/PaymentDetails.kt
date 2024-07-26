@@ -36,10 +36,9 @@ import androidx.navigation.NavController
 import com.example.composejob.ui.theme.DarkSlateBlue
 import com.example.composejob.ui.theme.PaleBlue
 
-@Preview
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaymentAccountDetailsScreen() {
+fun PaymentAccountDetailsScreen(navController: NavController) {
     var userInput by remember { mutableStateOf("") }
     var userInput2 by remember { mutableStateOf("") }
     val context = LocalContext.current
