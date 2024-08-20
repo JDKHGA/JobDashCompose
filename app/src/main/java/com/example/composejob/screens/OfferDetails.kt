@@ -157,17 +157,19 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                                     onClick = {
                                         scope.launch {
                                             try {
-                                                sendRequestO(
-                                                    serviceOfferId = serviceOfferId,
-                                                    requesterId = currentUserId,
-                                                    message = "Someone requested your job."
-                                                )
+                                                offer.userId?.let {
+                                                    sendRequestO(
+                                                        serviceOfferId = serviceOfferId,
+                                                        requesterId = currentUserId,
+                                                        jobPosterId = it, // Pass the jobPosterId
+                                                        message = "Someone requested your job."
+                                                    )
+                                                }
                                                 Toast.makeText(
                                                     context,
                                                     "Request sent successfully",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
-                                                navController.navigate("request_screen")
                                             } catch (e: Exception) {
                                                 Log.e("ServiceOfferDetails", "Error sending request: ${e.message}")
                                             }
@@ -184,6 +186,7 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(text = "Request Service")
                                 }
+
                             } else {
                                 Spacer(modifier = Modifier.height(45.dp))
                                 Text(

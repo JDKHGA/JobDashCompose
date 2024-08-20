@@ -109,7 +109,7 @@ data class UserData(
     val lastname: String = "",
     val dob: String = "",
     val selectedCity: String = "",
-    val profilePictureUrl: String = ""  // Add this line if it was missing
+    val profilePictureUrl: String = "",  // Add this line if it was missing
 ) {
     constructor() : this(
         userId = "",
@@ -158,28 +158,37 @@ suspend fun getUserData(userId: String): User? {
 }
 
 
-suspend fun sendRequestO(serviceOfferId: String, requesterId: String, message: String) {
+suspend fun sendRequestO(
+    serviceOfferId: String,
+    requesterId: String,
+    jobPosterId: String,
+    message: String,
+) {
     val firestore = FirebaseFirestore.getInstance()
-    val requestId = firestore.collection("requestsO").document().id
     val request = RequestO(
-        id = requestId,
         serviceOfferId = serviceOfferId,
         requesterId = requesterId,
+        jobPosterId = jobPosterId,
         message = message,
         timestamp = System.currentTimeMillis()
+
     )
-    firestore.collection("requestsO").document(requestId).set(request).await()
+    firestore.collection("requestsO").add(request).await()
 }
 
-suspend fun sendRequestR(serviceRequestId: String, requesterId: String, message: String) {
+suspend fun sendRequestR(
+    serviceRequestId: String,
+    requesterId: String,
+    jobPosterId: String,
+    message: String,
+) {
     val firestore = FirebaseFirestore.getInstance()
-    val requestId = firestore.collection("requestsR").document().id
     val request = RequestR(
-        id = requestId,
         serviceRequestId = serviceRequestId,
         requesterId = requesterId,
+        jobPosterId = jobPosterId,
         message = message,
         timestamp = System.currentTimeMillis()
     )
-    firestore.collection("requestsR").document(requestId).set(request).await()
+    firestore.collection("requestsR").add(request).await()
 }

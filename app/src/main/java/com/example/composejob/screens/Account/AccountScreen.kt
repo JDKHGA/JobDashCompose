@@ -165,7 +165,7 @@ val accountOptions = listOf(
     AccountOption(Icons.Default.Person, "Profile"),
     AccountOption(Icons.Default.RequestPage, "Job Requests"),
     AccountOption(Icons.Default.Person, "Job Orders"),
-    AccountOption(Icons.Default.Policy, "Our Policies"),
+    AccountOption(Icons.Default.Policy , "Our Policies"),
     AccountOption(Icons.Default.Settings, "Notification Settings"),
     AccountOption(Icons.Default.Feedback, "Reports / Feedback"),
     AccountOption(Icons.Default.Logout, "Logout")

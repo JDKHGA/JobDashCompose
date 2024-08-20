@@ -4,15 +4,18 @@ import android.content.Context
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.tasks.await
 
 class FirebaseAuthManager(private val context: Context) {
     private val auth: FirebaseAuth by lazy {
         FirebaseAuth.getInstance()
     }
 
-    fun registerUser(email: String, password: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+    fun registerUser(
+        email: String,
+        password: String,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit,
+    ) {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
@@ -26,12 +29,11 @@ class FirebaseAuthManager(private val context: Context) {
             }
     }
 
-
-    fun updateUserProfile(username: String, email: String, onComplete: (Boolean, String) -> Unit) {
+    fun updateUserProfile(firstname: String, email: String, onComplete: (Boolean, String) -> Unit) {
         val user = auth.currentUser
         user?.let {
             val profileUpdates = UserProfileChangeRequest.Builder()
-                .setDisplayName(username)
+                .setDisplayName(firstname)
                 .build()
 
             user.updateProfile(profileUpdates).addOnCompleteListener { profileTask ->
@@ -40,7 +42,10 @@ class FirebaseAuthManager(private val context: Context) {
                         if (emailTask.isSuccessful) {
                             onComplete(true, "Update successful!")
                         } else {
-                            onComplete(false, emailTask.exception?.message ?: "Failed to update email")
+                            onComplete(
+                                false,
+                                emailTask.exception?.message ?: "Failed to update email"
+                            )
                         }
                     }
                 } else {
@@ -50,7 +55,11 @@ class FirebaseAuthManager(private val context: Context) {
         }
     }
 
-    fun updatePassword(currentPassword: String, newPassword: String, onComplete: (Boolean, String) -> Unit) {
+    fun updatePassword(
+        currentPassword: String,
+        newPassword: String,
+        onComplete: (Boolean, String) -> Unit,
+    ) {
         val user = auth.currentUser
         val credential = EmailAuthProvider.getCredential(user?.email ?: "", currentPassword)
 
@@ -60,7 +69,10 @@ class FirebaseAuthManager(private val context: Context) {
                     if (updateTask.isSuccessful) {
                         onComplete(true, "Password updated successfully!")
                     } else {
-                        onComplete(false, updateTask.exception?.message ?: "Failed to update password")
+                        onComplete(
+                            false,
+                            updateTask.exception?.message ?: "Failed to update password"
+                        )
                     }
                 }
             } else {

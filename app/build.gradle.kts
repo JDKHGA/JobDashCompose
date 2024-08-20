@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.google.gms.google.services)
-
 }
 
 android {
@@ -31,19 +30,24 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }
+
     kotlinOptions {
         jvmTarget = "1.8"
     }
+
     buildFeatures {
         compose = true
     }
+
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
     }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -52,24 +56,49 @@ android {
 }
 
 dependencies {
-
+    // Core AndroidX libraries
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.datastore.core.android)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room.ktx)
+
+    // Jetpack Compose
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.runtime.android)
     implementation(libs.androidx.foundation.layout.android)
-    implementation(libs.firebase.auth)
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.material.icons.extended)
+    implementation(libs.richeditor.compose)
+    implementation(libs.material3)
+    implementation(libs.coil.compose)
+    implementation(libs.accompanist.navigation.animation)
+    implementation(libs.accompanist.navigation.material)
+    implementation(libs.accompanist.swiperefresh.v0251)
+
+    // Firebase
+    implementation(platform(libs.google.firebase.bom))
+    implementation("com.google.firebase:firebase-auth-ktx")
+    implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation("com.google.firebase:firebase-messaging-ktx")
+    implementation(platform("com.google.firebase:firebase-bom:32.0.0")) // Check for the latest version
+
+
+    // Generative AI
     implementation(libs.generativeai)
-    implementation(libs.firebase.firestore)
+
+    // Play Services
     implementation(libs.play.services.maps)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.datastore.core.android)
-    implementation(libs.androidx.room.ktx)
+    implementation(libs.play.services.location)
+    implementation(libs.firebase.messaging)
+
+    // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -77,22 +106,23 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    implementation(libs.androidx.material.icons.extended)
-    implementation(libs.richeditor.compose)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.material3)
-    implementation(libs.coil.compose)
-    implementation(libs.androidx.compose.animation) // Use the appropriate version
-    implementation(libs.androidx.navigation.compose.v240) // Use the appropriate version
-    implementation(libs.accompanist.navigation.animation)
-    implementation(libs.accompanist.navigation.material)
-    implementation(libs.accompanist.navigation.animation.vversion)
-    implementation(libs.androidx.navigation.compose.v253) // Check for the latest version
-    implementation(libs.accompanist.navigation.animation.vversion)
+
+    // Google maps
     implementation(libs.play.services.maps.v1810)
     implementation(libs.play.services.location)
 
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
+    // Google maps for compose
+    implementation(libs.maps.compose)
+
+    // KTX for the Maps SDK for Android
+    implementation(libs.maps.ktx)
+    // KTX for the Maps SDK for Android Utility Library
+    implementation(libs.maps.utils.ktx)
+
+    // Paystack SDK for Android
+    implementation ("com.paystack.android:paystack-ui:0.0.9")
+
 
 
 }
+

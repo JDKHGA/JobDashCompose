@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UsernameSettings(navController: NavController) {
-    var username by remember { mutableStateOf("") }
+    var firstname by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var updateStatus by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -61,8 +61,8 @@ fun UsernameSettings(navController: NavController) {
             LazyColumn {
                 item {
                     TextField(
-                        value = username,
-                        onValueChange = { username = it },
+                        value = firstname,
+                        onValueChange = { firstname = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Username", fontSize = 10.sp) },
                         colors = TextFieldDefaults.textFieldColors(
@@ -116,7 +116,7 @@ fun UsernameSettings(navController: NavController) {
                     ElevatedButton(
                         onClick = {
                             coroutineScope.launch {
-                                firebaseAuthManager.updateUserProfile(username, email) { success, message ->
+                                firebaseAuthManager.updateUserProfile(firstname, email) { success, message ->
                                     updateStatus = message
                                 }
                             }

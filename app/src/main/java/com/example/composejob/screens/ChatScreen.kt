@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -96,6 +98,18 @@ fun ChatScreen(navController: NavController, otherUserId: String) {
         } catch (e: Exception) {
             Log.e("ChatScreen", "Error fetching user details: ${e.message}")
         }
+    }
+
+    // Subscribe to topic for chat notifications
+    LaunchedEffect(key1 = chatId) {
+        FirebaseMessaging.getInstance().subscribeToTopic(chatId)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Log.d("ChatScreen", "Subscribed to topic $chatId")
+                } else {
+                    Log.w("ChatScreen", "Failed to subscribe to topic $chatId", task.exception)
+                }
+            }
     }
 
     // Listen for changes in messages collection
@@ -287,8 +301,26 @@ fun sendMessage(chatId: String, messageText: String) {
         .add(message)
         .addOnSuccessListener {
             Log.d("ChatScreen", "Message sent successfully: $message")
+            sendNotification(chatId, messageText)
+            Log.d("ChatScreen", "Notification sent for chatId: $chatId")
         }
         .addOnFailureListener {
             Log.e("ChatScreen", "Error sending message: ${it.message}")
         }
 }
+
+
+
+private fun sendNotification(chatId: String, messageText: String) {
+    val notificationData = mapOf(
+        "title" to "New Message",
+        "body" to messageText
+    )
+
+    val message = RemoteMessage.Builder("/topics/$chatId")
+        .setData(notificationData)
+        .build()
+
+    FirebaseMessaging.getInstance().send(message)
+}
+

@@ -5,6 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.composejob.screens.Account.AccountScreen
+import com.example.composejob.screens.Account.GoogleMapView
 import com.example.composejob.screens.Account.IdentityScreen
 import com.example.composejob.screens.Account.PasswordSettings
 import com.example.composejob.screens.Account.PaymentAccountDetailsScreen
@@ -26,14 +27,11 @@ import com.example.composejob.screens.WelcomeScreen
 fun NavigationGraph(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = "home_screen" // Start at the home screen
+        startDestination = "welcome"
     ) {
         composable("login") { LoginScreen(navController = navController) }
         composable("registration") { RegistrationScreen(navController = navController) }
-        composable("bottomNav") {
-            BottomNavigation(navController) // Now you're using BottomNavContent here
-        }
-        // Add the routes for your other screens
+        composable("bottomNav") { BottomNavigation(navController) }
         composable("home_screen") { HomeScreen(navController) }
         composable("add") { AddJobPage(navController = navController) }
         composable("service_offer_details/{serviceOfferId}") { backStackEntry ->
@@ -48,48 +46,20 @@ fun NavigationGraph(navController: NavHostController) {
             val otherUserId = backStackEntry.arguments?.getString("otherUserId") ?: ""
             ChatScreen(navController, otherUserId)
         }
-
-        composable("chat_list") {
-            ChatListScreen(navController)
-        }
-
-        composable("identityDetails") {
-            IdentityScreen(navController)
-        }
-        composable("welcome") {
-            WelcomeScreen(navController)
-        }
-        composable("passwordSettings") {
-            PasswordSettings(navController)
-        }
-        composable("usernameEmailSettings") {
-            UsernameSettings(navController)
-        }
-        composable("locationSettings") {
-            PasswordSettings(navController)
-        }
-        composable("paymentDetails") {
-            PaymentAccountDetailsScreen(navController)
-        }
-
-
-        composable("account") {
-            AccountScreen(navController)
-        }
-
-        composable("profile") {
-            ProfileScreen(navController)
-        }
-        composable("request_screen") {
-            RequestScreen(navController)
-        }
-
-
-
+        composable("chat_list") { ChatListScreen(navController) }
+        composable("identityDetails") { IdentityScreen(navController) }
+        composable("welcome") { WelcomeScreen(navController) }
+        composable("passwordSettings") { PasswordSettings(navController) }
+        composable("usernameEmailSettings") { UsernameSettings(navController) }
+        composable("locationSettings") { PasswordSettings(navController) }
+        composable("paymentDetails") { PaymentAccountDetailsScreen(navController) }
+        composable("account") { AccountScreen(navController) }
+        composable("profile") { ProfileScreen(navController) }
+        composable("request_screen") { RequestScreen(navController) }
         composable("chat/{otherUserId}") { backStackEntry ->
-            val otherUserId =
-                backStackEntry.arguments?.getString("otherUserId") ?: ""
+            val otherUserId = backStackEntry.arguments?.getString("otherUserId") ?: ""
             ChatScreen(navController = navController, otherUserId = otherUserId)
         }
+        composable("locationSettings") { GoogleMapView() } // New route for the Google Map view
     }
 }

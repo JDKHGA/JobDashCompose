@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,7 +45,10 @@ import com.example.composejob.firebase.getUserData
 import com.example.composejob.models.ServiceOffer
 import com.example.composejob.models.ServiceRequest
 import com.example.composejob.ui.theme.Mako
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 @Composable
@@ -52,54 +56,67 @@ fun HomeScreen(navController: NavController) {
     val db = FirebaseFirestore.getInstance()
     var serviceOffers by remember { mutableStateOf<List<ServiceOffer>>(emptyList()) }
     var serviceRequests by remember { mutableStateOf<List<ServiceRequest>>(emptyList()) }
-    var searchText by remember { mutableStateOf("") } // Search text state
+    var searchText by remember { mutableStateOf("") }
+    var isRefreshing by remember { mutableStateOf(false) }
+    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing)
+    val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) {
+    suspend fun fetchData() {
         try {
             val serviceOffersSnapshot = db.collection("serviceOffers").get().await()
             serviceOffers = serviceOffersSnapshot.toObjects(ServiceOffer::class.java)
+
+            val serviceRequestsSnapshot = db.collection("serviceRequests").get().await()
+            serviceRequests = serviceRequestsSnapshot.toObjects(ServiceRequest::class.java)
         } catch (e: Exception) {
-            Log.e("HomeScreen", "Error fetching service offers: ${e.message}")
+            Log.e("HomeScreen", "Error fetching data: ${e.message}")
+        } finally {
+            isRefreshing = false
         }
     }
 
     LaunchedEffect(Unit) {
-        try {
-            val serviceRequestsSnapshot = db.collection("serviceRequests").get().await()
-            serviceRequests = serviceRequestsSnapshot.toObjects(ServiceRequest::class.java)
-        } catch (e: Exception) {
-            Log.e("HomeScreen", "Error fetching service requests: ${e.message}")
+        isRefreshing = true
+        coroutineScope.launch {
+            fetchData()
         }
     }
-
-    val combinedList = serviceOffers + serviceRequests
 
     Column(modifier = Modifier.fillMaxSize()) {
         HomeSearchBar(searchText) { newSearchText ->
             searchText = newSearchText
         }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .padding(horizontal = 8.dp)
-                .padding(top = 8.dp)
-                .weight(1f) // Allow the grid to take up remaining space
-        ) {
-            items(combinedList.filter { item ->
-                when (item) {
-                    is ServiceOffer -> item.title.contains(searchText, ignoreCase = true)
-                    is ServiceRequest -> item.title.contains(searchText, ignoreCase = true)
-                    else -> false
+        SwipeRefresh(
+            state = swipeRefreshState,
+            onRefresh = {
+                isRefreshing = true
+                coroutineScope.launch {
+                    fetchData()
                 }
-            }) { item ->
-                when (item) {
-                    is ServiceOffer -> {
-                        ServiceCard(navController, item)
-                    }
-                    is ServiceRequest -> {
-                        ServiceCard(navController, item)
+            },
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .padding(horizontal = 8.dp)
+                    .padding(top = 8.dp)
+                    .weight(1f)
+            ) {
+                val filteredOffers = serviceOffers.filter { it.title.contains(searchText, ignoreCase = true) }
+                val filteredRequests = serviceRequests.filter { it.title.contains(searchText, ignoreCase = true) }
+
+                items(filteredOffers + filteredRequests) { item ->
+                    when (item) {
+                        is ServiceOffer -> {
+                            ServiceCard(navController, item)
+                        }
+                        is ServiceRequest -> {
+                            ServiceCard(navController, item)
+                        }
                     }
                 }
             }

@@ -92,6 +92,7 @@ fun AddJobPage(navController: NavController) {
                     when (tabIndex) {
                         0 -> AddOfferScreen(navController = navController)
                         1 -> AddRequestScreen(navController = navController)
+                        2 -> AddRequestScreen(navController = navController)
                     }
                 }
             }

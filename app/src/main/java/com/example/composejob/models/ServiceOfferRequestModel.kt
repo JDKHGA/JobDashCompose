@@ -9,7 +9,10 @@ data class ServiceOffer(
     val completionTime: String,
     val images: List<String>,
     val type: String = "offer",
-    val userId: String? // Make userId nullable
+    val userId: String? ,// Make userId nullable
+    val timestamp: Long = System.currentTimeMillis()
+
+
 ) {
     // No-argument constructor required by Firestore
     constructor() : this(
@@ -34,7 +37,9 @@ data class ServiceRequest(
     val completionTime: String,
     val images: List<String>,
     val type: String = "request",
-    val userId: String? // Make userId nullable
+    val userId: String?, // Make userId nullable
+    val timestamp: Long = System.currentTimeMillis()
+
 ) {
     // No-argument constructor required by Firestore
     constructor() : this(
@@ -74,15 +79,18 @@ data class RequestO(
     val id: String = "",
     val serviceOfferId: String = "",
     val requesterId: String = "",
+    val jobPosterId: String = "", // Add this field
     val message: String = "",
-    val timestamp: Long = 0L
+    val timestamp: Long = System.currentTimeMillis()
 )
+
 
 
 data class RequestR(
     val id: String = "",
     val serviceRequestId: String = "",
     val requesterId: String = "",
+    val jobPosterId: String = "", // Add this field
     val message: String = "",
-    val timestamp: Long = 0L
+    val timestamp: Long = System.currentTimeMillis()
 )

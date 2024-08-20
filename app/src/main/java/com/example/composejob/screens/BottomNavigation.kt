@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavHostController
+import com.example.composejob.screens.Account.AccountScreen
 import com.example.composejob.ui.theme.Mako
 import com.example.composejob.ui.theme.MediumSkyBlue
 import com.google.firebase.auth.FirebaseAuth
@@ -40,7 +41,7 @@ fun BottomNavigation(navController: NavHostController) {
     val firestore = FirebaseFirestore.getInstance()
     val currentUser = FirebaseAuth.getInstance().currentUser
     val currentUserId = currentUser?.uid ?: ""
-    var newRequestCount by remember { mutableStateOf(0) }
+    var newRequestCount by remember { mutableIntStateOf(0) }
 
     // Listen for new requests in Firestore
     LaunchedEffect(key1 = currentUserId) {
@@ -66,14 +67,13 @@ fun BottomNavigation(navController: NavHostController) {
         BottomNavigationItem(
             title = "Chat",
             icon = Icons.Outlined.Chat,
-            selectedIcon = Icons.Filled.Chat,
+            selectedIcon = Icons.Filled.Chat
         ),
         BottomNavigationItem(
             title = "Account",
             icon = Icons.Outlined.AccountCircle,
             selectedIcon = Icons.Filled.AccountCircle
         ),
-
         BottomNavigationItem(
             title = "Requests",
             icon = Icons.Outlined.RequestQuote,
@@ -104,7 +104,11 @@ fun BottomNavigation(navController: NavHostController) {
                                 0 -> navController.navigate("home_screen")
                                 1 -> navController.navigate("chat_list")
                                 2 -> navController.navigate("account")
-                                3 -> navController.navigate("request_screen")
+                                3 -> {
+                                    // Reset badge count after navigating to 'request_screen'
+                                    newRequestCount = 0
+                                    navController.navigate("request_screen")
+                                }
                             }
                         },
                         label = {
@@ -160,14 +164,12 @@ fun BottomNavigation(navController: NavHostController) {
         },
         floatingActionButtonPosition = FabPosition.Center
     ) { innerPadding ->
-        // Content within bottom navigation
-        // Typically, you'll display a screen here based on the selected item.
-        // For example:
-        //
-        // when (selectedItemIndex) {
-        //     0 -> HomeScreen()
-        //     1 -> ChatListScreen()
-        //     2 -> AccountScreen()
-        // }
+        // Set the initial screen to HomeScreen
+        when (selectedItemIndex) {
+            0 -> HomeScreen(navController)
+            1 -> ChatListScreen(navController)
+            2 -> AccountScreen(navController)
+            3 -> RequestScreen(navController)
+        }
     }
 }
