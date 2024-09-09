@@ -87,7 +87,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth-ktx")
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
-    implementation(platform("com.google.firebase:firebase-bom:32.0.0")) // Check for the latest version
+    implementation(platform("com.google.firebase:firebase-bom:32.0.0"))
 
 
     // Generative AI
@@ -107,22 +107,28 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    // Google maps
+    // Google Maps
     implementation(libs.play.services.maps.v1810)
     implementation(libs.play.services.location)
 
-    // Google maps for compose
+    // Google Maps for Compose
     implementation(libs.maps.compose)
 
     // KTX for the Maps SDK for Android
     implementation(libs.maps.ktx)
-    // KTX for the Maps SDK for Android Utility Library
     implementation(libs.maps.utils.ktx)
 
     // Paystack SDK for Android
-    implementation ("com.paystack.android:paystack-ui:0.0.9")
+    implementation("com.paystack.android:paystack-ui:0.0.9")
 
+    // Retrofit for network requests
+    implementation ("com.squareup.retrofit2:retrofit:2.9.0")
+
+    // Gson converter for Retrofit
+    implementation ("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // OkHttp for HTTP client (optional, if not already included)
+    implementation ("com.squareup.okhttp3:okhttp:4.9.3")
 
 
 }
-
