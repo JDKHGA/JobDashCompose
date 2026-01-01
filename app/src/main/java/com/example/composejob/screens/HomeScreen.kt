@@ -23,7 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -225,7 +225,7 @@ private fun ServiceCard(navController: NavController, service: Any) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeSearchBar(searchText: String, onSearchTextChanged: (String) -> Unit) {
-    TextField(
+    OutlinedTextField(
         value = searchText,
         onValueChange = onSearchTextChanged,
         modifier = Modifier
@@ -233,10 +233,11 @@ fun HomeSearchBar(searchText: String, onSearchTextChanged: (String) -> Unit) {
             .padding(16.dp),
         placeholder = { Text("Search for jobs...") },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
-        colors = TextFieldDefaults.textFieldColors(
-            containerColor = Color.LightGray,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent
+        singleLine = true,
+        colors = TextFieldDefaults.outlinedTextFieldColors(
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            cursorColor = MaterialTheme.colorScheme.primary
         )
     )
 }

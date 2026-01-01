@@ -114,7 +114,8 @@ fun ChatScreen(navController: NavController, otherUserId: String) {
 
     // Listen for changes in messages collection
     LaunchedEffect(key1 = chatId) {
-        val messagesCollection = firestore.collection("chats").document(chatId).collection("messages")
+        val chatDoc = firestore.collection("chats").document(chatId)
+        val messagesCollection = chatDoc.collection("messages")
 
         messagesCollection.orderBy("timestamp", com.google.firebase.firestore.Query.Direction.ASCENDING)
             .addSnapshotListener { snapshot, error ->
@@ -131,10 +132,16 @@ fun ChatScreen(navController: NavController, otherUserId: String) {
                 scrollToBottom = true
             }
 
-        // Ensure the chat document exists, creating it if needed
-        messagesCollection.get().addOnSuccessListener {
-            if (it.isEmpty) {
-                firestore.collection("chats").document(chatId).set(emptyMap<String, Any>())
+        // Ensure the chat document exists with required fields, creating it if needed
+        chatDoc.get().addOnSuccessListener { doc ->
+            if (!doc.exists()) {
+                val payload = hashMapOf(
+                    "participants" to listOf(currentUserId, otherUserId),
+                    "lastMessage" to null,
+                    "timestamp" to System.currentTimeMillis(),
+                    "lastSenderId" to null
+                )
+                chatDoc.set(payload)
                     .addOnSuccessListener {
                         Log.d("ChatScreen", "Chat document created successfully for chatId: $chatId")
                     }
@@ -297,10 +304,18 @@ fun sendMessage(chatId: String, messageText: String) {
         timestamp = System.currentTimeMillis()
     )
 
-    firestore.collection("chats").document(chatId).collection("messages")
+    val chatDoc = firestore.collection("chats").document(chatId)
+    chatDoc.collection("messages")
         .add(message)
         .addOnSuccessListener {
             Log.d("ChatScreen", "Message sent successfully: $message")
+            // Update parent chat summary so it appears/sorts in list
+            val updates = hashMapOf<String, Any>(
+                "lastMessage" to messageText,
+                "timestamp" to message.timestamp,
+                "lastSenderId" to currentUserId
+            )
+            chatDoc.set(updates, com.google.firebase.firestore.SetOptions.merge())
             sendNotification(chatId, messageText)
             Log.d("ChatScreen", "Notification sent for chatId: $chatId")
         }

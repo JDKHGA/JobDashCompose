@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.RemoveFromQueue
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.compose.rememberImagePainter
+import coil.compose.AsyncImage
 import com.example.composejob.firebase.sendRequestO
 import com.example.composejob.models.ServiceOffer
 import com.google.firebase.auth.FirebaseAuth
@@ -74,24 +75,27 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                     Column {
                         Text(
                             text = offer.title,
-                            style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp)
+                                .padding(horizontal = 16.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = offer.category,
-                            style = TextStyle(fontWeight = FontWeight.Light, fontSize = 15.sp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Divider()
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = offer.description,
-                            style = TextStyle(fontWeight = FontWeight.Light, fontSize = 15.sp, lineHeight = 25.sp),
-                            modifier = Modifier.padding(16.dp)
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         Spacer(modifier = Modifier.height(18.dp))
                         Row(
@@ -100,18 +104,18 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                         ) {
                             Text(
                                 text = offer.amount,
-                                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp),
-                                color = Color.Black
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Completion time: ${offer.completionTime}",
-                                fontSize = 11.sp,
-                                color = Color.Gray
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Spacer(modifier = Modifier.height(16.dp))
-                        Divider()
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant)
                         if (offer.images.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
@@ -119,16 +123,20 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                                     .height(200.dp)
                                     .padding(vertical = 8.dp)
                             ) {
-                                val painter = rememberImagePainter(offer.images.first())
-                                Image(
-                                    painter = painter,
+                                AsyncImage(
+                                    model = offer.images.first(),
                                     contentDescription = null,
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
                             }
                         } else {
-                            Text("No images available", Modifier.padding(horizontal = 16.dp))
+                            Text(
+                                "No images available",
+                                Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(
@@ -141,7 +149,11 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                                     onClick = { navController.navigate("chat_screen/${offer.userId}") },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(45.dp)
+                                        .height(45.dp),
+                                    colors = androidx.compose.material3.ButtonDefaults.elevatedButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.Message,
@@ -177,7 +189,11 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(45.dp)
+                                        .height(45.dp),
+                                    colors = androidx.compose.material3.ButtonDefaults.elevatedButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    )
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.RemoveFromQueue,
@@ -191,8 +207,9 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
                                 Spacer(modifier = Modifier.height(45.dp))
                                 Text(
                                     text = "You cannot chat with or request your own service.",
-                                    color = Color.Gray,
-                                    modifier = Modifier.align(Alignment.CenterVertically)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.align(Alignment.CenterVertically),
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
                             }
                         }
@@ -204,7 +221,11 @@ fun ServiceOfferDetails(navController: NavController, serviceOfferId: String) {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text("Loading Service Offer...")
+        Text(
+            "Loading Service Offer...",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
 

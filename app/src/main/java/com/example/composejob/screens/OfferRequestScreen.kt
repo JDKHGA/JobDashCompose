@@ -22,6 +22,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -103,7 +104,7 @@ fun RequestScreen(navController: NavController) {
                         text = "Requests",
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
-                        color = Color(0xFF103060) // Dark blue for header text
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 },
                 navigationIcon = {
@@ -111,13 +112,13 @@ fun RequestScreen(navController: NavController) {
                         Icon(
                             imageVector = Icons.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color(0xFF103060) // Dark blue for icon
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 },
-                colors = TopAppBarDefaults.smallTopAppBarColors(
-                    containerColor = Color(0xFFF5F5F5), // Light gray for background
-                    titleContentColor = Color(0xFF103060) // Dark blue for header text
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         },
@@ -143,7 +144,7 @@ fun RequestScreen(navController: NavController) {
                     if (loading) {
                         CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.Center),
-                            color = Color(0xFF103060) // Dark blue for loading indicator
+                            color = MaterialTheme.colorScheme.primary
                         )
                     } else {
                         if (requests.isEmpty()) {
@@ -154,7 +155,10 @@ fun RequestScreen(navController: NavController) {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Text("No requests available.", color = Color.Gray)
+                                Text(
+                                    "No requests available.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         } else {
                             LazyColumn(
@@ -189,7 +193,7 @@ fun RequestScreen(navController: NavController) {
                                     )
                                     Divider(
                                         modifier = Modifier.padding(vertical = 8.dp),
-                                        color = Color(0xFFE0E0E0) // Light gray for divider
+                                        color = MaterialTheme.colorScheme.outlineVariant
                                     )
                                 }
                             }
@@ -214,8 +218,8 @@ fun RequestItem(
             .padding(vertical = 4.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFF5F5F5), // Light gray for card background
-            contentColor = Color(0xFF103060) // Dark blue for card content
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
         Column(
@@ -225,18 +229,20 @@ fun RequestItem(
             Text(
                 text = "Requester: $requesterFirstName",
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Message: ${request.message}",
-                fontSize = 14.sp
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Timestamp: ${request.timestamp}",
                 fontSize = 12.sp,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(
@@ -246,18 +252,20 @@ fun RequestItem(
                 Button(
                     onClick = onAccept,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF4CAF50) // Green
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Text("Accept", color = Color.White)
+                    Text("Accept")
                 }
                 Button(
                     onClick = onReject,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFF44336) // Red
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text("Reject", color = Color.White)
+                    Text("Reject")
                 }
             }
         }

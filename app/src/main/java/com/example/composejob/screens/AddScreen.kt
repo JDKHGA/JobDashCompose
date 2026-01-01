@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,11 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.composejob.ui.theme.DarkSlateBlue
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
@@ -40,36 +38,31 @@ fun AddJobPage(navController: NavController) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            CenterAlignedTopAppBar(
                 modifier = Modifier.fillMaxWidth(),
                 title = {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "Add a Job",
-                            style = TextStyle(
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 28.sp,
-                                color = DarkSlateBlue
-                            )
-                        )
-                    }
+                    Text(
+                        "Add a Job",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             )
         },
         content = { paddingValues ->
-            Column(modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 16.dp)
+            ) {
                 TabRow(
                     selectedTabIndex = selectedTabIndex,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     tabs.forEachIndexed { index, tab ->
                         Tab(
-                            text = { Text(tab) },
+                            text = { Text(tab, style = MaterialTheme.typography.bodyMedium) },
                             selected = selectedTabIndex == index,
                             onClick = { selectedTabIndex = index }
                         )
@@ -92,7 +85,6 @@ fun AddJobPage(navController: NavController) {
                     when (tabIndex) {
                         0 -> AddOfferScreen(navController = navController)
                         1 -> AddRequestScreen(navController = navController)
-                        2 -> AddRequestScreen(navController = navController)
                     }
                 }
             }

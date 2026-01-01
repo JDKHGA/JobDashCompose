@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.composejob.firebase.MyFirebaseMessagingService.Companion.TAG
-import com.example.composejob.paystack.PaymentUI
+import com.example.composejob.routes.NavigationGraph
 import com.example.composejob.ui.theme.ComposeJobTheme
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -30,7 +32,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    PaymentUI() // Display the Paystack payment UI
+                    val navController = rememberNavController()
+                    NavigationGraph(navController = navController)
                 }
             }
         }
@@ -68,7 +71,3 @@ private fun saveTokenToDatabase(token: String) {
             Log.w(TAG, "Error saving FCM Token for user: $currentUserId", exception)
         }
 }
-
-
-
-
