@@ -31,7 +31,7 @@ import retrofit2.http.POST
 // Paystack API Service using Retrofit
 interface PaystackApiService {
     @Headers(
-        "Authorization: Bearer sk_test_b74553b083c9505ced8122bd761595465da96fb8",
+        "Authorization: Bearer YOUR_PAYSTACK_SECRET_KEY", // TODO: Move to a secure location (e.g., BuildConfig or backend)
         "Content-Type: application/json"
     )
     @POST("transaction/initialize")
